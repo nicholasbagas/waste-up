@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Waste Up - Sidebar Edition</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+        
+        body { font-family: 'Outfit', sans-serif; background-color: #0f172a; color: #e2e8f0; -webkit-tap-highlight-color: transparent; }
+        
+        /* CONTAINER UTAMA (Landscape Layout Friendly) */
+        .app-shell {
+            max-width: 800px; /* Lebar max diperbesar sedikit agar sidebar enak dilihat */
+            margin: 0 auto; 
+            height: 100vh;
+            background-color: #f8fafc; 
+            position: relative; 
+            overflow: hidden;
+            display: flex; /* Kuncinya disini: Flex Row */
+            flex-direction: row; 
+        }
+
+        /* SIDEBAR STYLING */
+        .sidebar {
+            width: 80px;
+            background-color: #ffffff;
+            border-right: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 20px;
+            padding-bottom: 20px;
+            z-index: 30;
+            box-shadow: 4px 0 15px rgba(0,0,0,0.02);
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Nav Button di Sidebar */
+        .nav-btn {
+            width: 50px; height: 50px;
+            border-radius: 12px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            margin-bottom: 15px;
+            transition: all 0.2s ease;
+            color: #94a3b8;
+        }
+        .nav-btn:hover { background-color: #f1f5f9; }
+        .nav-btn.active-tab {
+            background-color: #dcfce7;
+            color: #15803d;
+            box-shadow: 0 4px 10px rgba(21, 128, 61, 0.15);
+        }
+
+        /* UTILS */
+        .hide { display: none !important; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        
+        /* --- SCANNER & OVERLAYS --- */
+        .scan-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; z-index: 999;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        #reader { width: 100%; height: 100%; object-fit: cover; }
+        .scan-frame-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; }
+        .scan-box { width: 280px; height: 280px; border: 4px solid rgba(34, 197, 94, 0.7); border-radius: 20px; box-shadow: 0 0 0 100vmax rgba(0,0,0,0.6); position: relative; }
+        .scan-line { width: 100%; height: 4px; background: #22c55e; position: absolute; top: 0; animation: scanDown 2s infinite linear; box-shadow: 0 0 10px #22c55e; }
+        @keyframes scanDown { 0% { top: 0; opacity: 0; } 50% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+        
+        /* UI Components */
+        .chat-bubble { max-width: 80%; padding: 10px 14px; border-radius: 16px; font-size: 13px; margin-bottom: 8px; }
+        .chat-user { background: #15803d; color: white; align-self: flex-end; }
+        .chat-bot { background: #f1f5f9; color: #334155; align-self: flex-start; border: 1px solid #e2e8f0; }
+        .leaflet-popup-content-wrapper { border-radius: 12px; }
+    </style>
+</head>
+<body>
+
+    <div id="scanner-ui" class="scan-overlay hide">
+        <div id="reader" class="hide"></div>
+        
+        <div id="qr-ui" class="scan-frame-layer hide">
+            <h2 class="text-white font-bold text-lg mb-8 bg-black/50 px-4 py-1 rounded-full backdrop-blur">Scan QR Mesin</h2>
+            <div class="scan-box"><div class="scan-line"></div></div>
+            <p class="text-white/70 text-xs mt-6 text-center px-8">Arahkan kamera ke QR Code valid.<br>ID: WASTEUP-MACHINE-ID-001</p>
+        </div>
+
+        <div id="nfc-ui" class="scan-frame-layer hide bg-black/90">
+            <div class="animate-pulse mb-6"><i class="fas fa-wifi rotate-90 text-6xl text-green-500 z-10"></i></div>
+            <h2 class="text-white font-bold text-xl">Ready to Scan</h2>
+            <p class="text-gray-400 text-sm mt-2" id="nfc-status">Tempelkan HP ke sensor...</p>
+        </div>
+
+        <button onclick="stopScanning()" class="absolute bottom-10 z-50 bg-white/20 backdrop-blur border border-white/30 text-white w-12 h-12 rounded-full flex items-center justify-center active:scale-95">
+            <i class="fas fa-times text-xl"></i>
+        </button>
+    </div>
+
+    <div class="app-shell">
+        
+        <div id="page-login" class="absolute top-0 left-0 w-full h-full bg-white z-[100] flex flex-col items-center justify-center p-8">
+            <div class="w-24 h-24 bg-green-600 rounded-3xl flex items-center justify-center text-white text-5xl mb-6 shadow-2xl shadow-green-200 rotate-3"><i class="fas fa-recycle"></i></div>
+            <h1 class="text-4xl font-extrabold text-slate-800 tracking-tight">Waste Up</h1>
+            <p class="text-slate-500 mb-10 text-center font-medium">Sidebar UI Edition v13.0</p>
+            <button onclick="login()" class="w-full max-w-xs bg-slate-900 text-white py-4 rounded-xl font-bold shadow-lg active:scale-95 transition flex items-center justify-center gap-3"><i class="fas fa-rocket"></i> Masuk Akun Demo</button>
+        </div>
+
+        <nav id="sidebar-nav" class="sidebar hide">
+            <div class="w-10 h-10 bg-green-600 rounded-lg flex items-center justify-center text-white text-xl mb-8 shadow-lg shadow-green-200">
+                <i class="fas fa-leaf"></i>
+            </div>
+
+            <div class="flex-1 w-full flex flex-col items-center gap-2">
+                <button onclick="nav('home', this)" class="nav-btn active-tab">
+                    <i class="fas fa-home text-xl"></i>
+                </button>
+                <button onclick="nav('map', this)" class="nav-btn">
+                    <i class="fas fa-map-marked-alt text-xl"></i>
+                </button>
+                <button onclick="nav('shop', this)" class="nav-btn">
+                    <i class="fas fa-store text-xl"></i>
+                </button>
+                <button onclick="nav('profile', this)" class="nav-btn">
+                    <i class="fas fa-user-circle text-xl"></i>
+                </button>
+            </div>
+
+            <button onclick="logout()" class="nav-btn text-red-400 hover:bg-red-50 hover:text-red-500">
+                <i class="fas fa-sign-out-alt text-xl"></i>
+            </button>
+        </nav>
+
+        <div id="page-app" class="main-content hide">
+            
+            <header class="bg-white px-6 py-4 flex justify-between items-center shadow-sm z-20 shrink-0">
+                <div>
+                    <h2 class="font-bold text-slate-800 text-lg" id="u-name">Guest</h2>
+                    <span class="text-[10px] bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full font-bold" id="u-level">Bronze</span>
+                </div>
+                <div class="text-right">
+                    <p class="text-[10px] text-slate-400 font-bold uppercase">Saldo Poin</p>
+                    <p class="font-bold text-green-600 text-xl" id="u-balance">0</p>
+                </div>
+            </header>
+
+            <main class="flex-1 overflow-y-auto no-scrollbar relative bg-slate-50">
+                
+                <div id="tab-home" class="p-6">
+                    <div class="bg-slate-900 rounded-3xl p-6 text-white shadow-xl shadow-slate-300 mb-6 relative overflow-hidden">
+                        <div class="absolute -right-10 -top-10 w-40 h-40 bg-green-500 rounded-full blur-3xl opacity-20"></div>
+                        <div class="flex justify-between items-start mb-4"><h3 class="text-slate-400 text-xs font-bold tracking-widest">WASTE UP CARD</h3><i class="fas fa-wifi rotate-90 text-slate-500"></i></div>
+                        <div class="flex items-end gap-2 mt-1 mb-8"><h1 class="text-4xl font-bold">Rp <span id="u-rp">0</span></h1></div>
+                        <div class="flex gap-3">
+                            <button onclick="startQR()" class="flex-1 bg-green-600 hover:bg-green-500 py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 active:scale-95 shadow-lg"><i class="fas fa-qrcode"></i> Scan QR</button>
+                            <button onclick="startNFC()" class="flex-1 bg-white/10 hover:bg-white/20 py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 active:scale-95 border border-white/10"><i class="fas fa-rss"></i> NFC Tap</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 mb-8">
+                        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition"><div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center text-blue-600 mb-2"><i class="fas fa-recycle text-lg"></i></div><p class="text-xs text-slate-400 font-bold">SAMPAH DIDAUR</p><p class="font-bold text-slate-800 text-lg"><span id="stat-kg">0</span> Kg</p></div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition"><div class="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center text-green-600 mb-2"><i class="fas fa-leaf text-lg"></i></div><p class="text-xs text-slate-400 font-bold">JEJAK KARBON</p><p class="font-bold text-slate-800 text-lg">-<span id="stat-co2">0</span> Kg</p></div>
+                    </div>
+
+                    <div class="flex justify-between items-center mb-3"><h3 class="font-bold text-slate-800 text-sm">Berita Lingkungan</h3></div>
+                    <div class="flex gap-4 overflow-x-auto no-scrollbar pb-2" id="news-container"></div>
+                </div>
+
+                <div id="tab-map" class="hide h-full flex flex-col relative">
+                    <div id="map" class="flex-1 w-full bg-slate-200"></div>
+                </div>
+
+                <div id="tab-shop" class="hide p-6">
+                    <h2 class="font-bold text-2xl text-slate-800 mb-6">Tukar Poin</h2>
+                    <div id="shop-list" class="grid grid-cols-2 gap-4"></div>
+                </div>
+
+                <div id="tab-profile" class="hide p-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 text-center mb-6 shadow-sm">
+                        <img src="https://ui-avatars.com/api/?name=Juri+Winner&background=15803d&color=fff" class="w-24 h-24 rounded-full mx-auto mb-4 border-4 border-green-50">
+                        <h2 class="font-bold text-xl text-slate-800" id="p-name">Name</h2>
+                        <p class="text-sm text-slate-400 mb-2">ID: SBY-2026-001</p>
+                    </div>
+                    <button onclick="toggleCS()" class="w-full bg-green-50 border border-green-100 p-4 rounded-xl flex items-center justify-between mb-6 hover:bg-green-100 transition shadow-sm">
+                        <div class="flex items-center gap-4"><div class="w-10 h-10 bg-green-600 rounded-full flex items-center justify-center text-white text-lg"><i class="fas fa-headset"></i></div><div class="text-left"><h4 class="font-bold text-slate-800 text-sm">Customer Service</h4><p class="text-xs text-slate-500">Live Chat 24/7</p></div></div><i class="fas fa-chevron-right text-slate-400 text-xs"></i>
+                    </button>
+                    <h3 class="font-bold text-slate-800 mb-3 text-sm">Riwayat Transaksi</h3>
+                    <div id="history-list" class="space-y-3 pb-10"></div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div id="cs-ui" class="fixed top-0 left-0 w-full h-full bg-white z-[200] hide flex flex-col">
+        <div class="bg-green-700 p-4 flex items-center gap-3 text-white shadow-md">
+            <button onclick="toggleCS()"><i class="fas fa-arrow-left"></i></button>
+            <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center"><img src="https://cdn-icons-png.flaticon.com/512/4712/4712109.png" class="w-8 h-8"></div>
+            <div><h3 class="font-bold text-sm">CS Waste Up</h3><p class="text-[10px] text-green-100">● Online</p></div>
+        </div>
+        <div id="chat-body" class="flex-1 bg-slate-100 p-4 overflow-y-auto flex flex-col gap-2">
+            <div class="chat-bubble chat-bot">Halo! 👋 Ada yang bisa kami bantu?</div>
+        </div>
+        <div class="p-3 bg-white border-t border-slate-200 flex gap-2">
+            <input type="text" id="chat-input" class="flex-1 bg-slate-100 rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 text-slate-800" placeholder="Tulis pesan...">
+            <button onclick="sendMessage()" class="bg-green-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-green-700 transition"><i class="fas fa-paper-plane text-sm"></i></button>
+        </div>
+    </div>
+
+    <script>
+        const appState = {
+            user: { name: 'Dewan Juri', level: 'Platinum', balance: 50000, kg: 12.5, co2: 5.2 },
+            history: [],
+            machines: [
+                { name: "Tunjungan Plaza 3", lat: -7.2627, lng: 112.7391, status: "Online" },
+                { name: "Taman Bungkul", lat: -7.2911, lng: 112.7402, status: "Online" },
+                { name: "Galaxy Mall 2", lat: -7.2755, lng: 112.7802, status: "Full" }
+            ],
+            products: [
+                { id: 1, name: "GoPay 10k", price: 10000, icon: "fa-wallet", color: "blue" },
+                { id: 4, name: "Token PLN 20k", price: 20000, icon: "fa-bolt", color: "yellow" }
+            ],
+            news: [{ title: "PLTSa Benowo", loc: "Surabaya", img: "https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&q=80&w=200", tag: "Energi" }]
+        };
+
+        let mapInstance = null;
+        let html5QrCode = null;
+
+        function login() {
+            document.getElementById('page-login').innerHTML = '<div class="flex flex-col items-center"><i class="fas fa-circle-notch fa-spin text-5xl text-green-600 mb-4"></i><p class="font-bold text-slate-600">Loading Dashboard...</p></div>';
+            setTimeout(() => {
+                document.getElementById('page-login').classList.add('hide'); 
+                document.getElementById('sidebar-nav').classList.remove('hide'); // Show Sidebar
+                document.getElementById('page-app').classList.remove('hide');    // Show Main
+                renderUI(); initMap();
+            }, 1000);
+        }
+        function logout() { location.reload(); }
+
+        /* --- UI LOGIC --- */
+        function renderUI() {
+            document.getElementById('u-name').innerText = appState.user.name;
+            document.getElementById('u-level').innerText = appState.user.level;
+            document.getElementById('p-name').innerText = appState.user.name;
+            document.getElementById('u-balance').innerText = appState.user.balance.toLocaleString();
+            document.getElementById('u-rp').innerText = appState.user.balance.toLocaleString();
+            document.getElementById('stat-kg').innerText = appState.user.kg;
+            document.getElementById('stat-co2').innerText = appState.user.co2;
+
+            document.getElementById('shop-list').innerHTML = appState.products.map(p => `
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-between hover:shadow-md transition">
+                    <div><div class="w-12 h-12 bg-${p.color}-100 rounded-xl flex items-center justify-center text-${p.color}-600 mb-3 text-xl"><i class="fas ${p.icon}"></i></div><h4 class="font-bold text-sm text-slate-800">${p.name}</h4><p class="text-xs text-slate-400 mb-3">${p.price.toLocaleString()} Poin</p></div>
+                    <button onclick="buyProduct(${p.id})" class="w-full bg-slate-900 text-white py-2.5 rounded-xl text-xs font-bold active:scale-95 transition hover:bg-slate-700">Tukar</button>
+                </div>
+            `).join('');
+            document.getElementById('news-container').innerHTML = appState.news.map(n => `
+                <div class="min-w-[220px] bg-white rounded-xl border border-slate-100 overflow-hidden shadow-sm flex flex-col"><div class="h-28 bg-gray-200 bg-cover bg-center relative" style="background-image: url('${n.img}')"><span class="absolute top-2 left-2 bg-black/60 text-white text-[10px] px-2 py-0.5 rounded backdrop-blur-sm">${n.loc}</span></div><div class="p-3"><span class="text-[10px] font-bold text-green-600 mb-1 block uppercase">${n.tag}</span><h4 class="font-bold text-xs text-slate-800 leading-tight mb-2 hover:text-green-600 cursor-pointer">${n.title}</h4></div></div>
+            `).join('');
+            document.getElementById('history-list').innerHTML = appState.history.map(h => `
+                <div class="flex justify-between items-center bg-white p-3 rounded-xl border border-slate-50 shadow-sm"><div><h4 class="font-bold text-xs text-slate-800">${h.title}</h4><p class="text-[10px] text-slate-400">${h.time}</p></div><span class="font-bold text-xs ${h.type === 'plus' ? 'text-green-600' : 'text-red-500'}">${h.amount}</span></div>
+            `).join('');
+        }
+        function addHistory(title, amount, type) { appState.history.unshift({ title, amount, type, time: new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'}) }); renderUI(); }
+        function buyProduct(id){ const p=appState.products.find(x=>x.id===id); if(appState.user.balance>=p.price){ Swal.fire({title:'Konfirmasi',text:`Tukar ${p.name}?`,showCancelButton:true,confirmButtonText:'Ya',confirmButtonColor:'#15803d'}).then(r=>{if(r.isConfirmed){appState.user.balance-=p.price;addHistory(`Tukar ${p.name}`,`-${p.price}`,"minus");Swal.fire('Sukses','Voucher dikirim','success');}});}else Swal.fire('Gagal','Saldo kurang','error'); }
+        function toggleCS() { document.getElementById('cs-ui').classList.toggle('hide'); }
+        function sendMessage() {
+            const input = document.getElementById('chat-input'); if(!input.value) return;
+            const body = document.getElementById('chat-body'); body.innerHTML += `<div class="chat-bubble chat-user">${input.value}</div>`;
+            input.value = ''; body.scrollTop = body.scrollHeight;
+            setTimeout(() => { body.innerHTML += `<div class="chat-bubble chat-bot">Terima kasih. Agen kami sedang merespons...</div>`; body.scrollTop = body.scrollHeight; }, 1500);
+        }
+
+        /* --- SCANNER LOGIC (STRICT) --- */
+        function startQR() {
+            document.getElementById('scanner-ui').classList.remove('hide');
+            document.getElementById('reader').classList.remove('hide');
+            document.getElementById('qr-ui').classList.remove('hide');
+            document.getElementById('nfc-ui').classList.add('hide');
+            html5QrCode = new Html5Qrcode("reader");
+            html5QrCode.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 250, height: 250 } }, 
+                (decodedText) => { html5QrCode.stop().then(() => { document.getElementById('scanner-ui').classList.add('hide'); if(decodedText==="WASTEUP-MACHINE-ID-001"){ processDeposit("QR Verified"); } else { Swal.fire({icon:'error',title:'Ditolak!',text:'QR Code tidak valid.'}); } }); },
+                (error) => {}).catch(err => { alert("Kamera Error (Gunakan HTTPS)"); stopScanning(); });
+        }
+        async function startNFC() {
+            document.getElementById('scanner-ui').classList.remove('hide');
+            document.getElementById('reader').classList.add('hide');
+            document.getElementById('qr-ui').classList.add('hide');
+            document.getElementById('nfc-ui').classList.remove('hide');
+            if ('NDEFReader' in window) {
+                try { const ndef = new NDEFReader(); await ndef.scan(); ndef.onreading = event => { stopScanning(); processDeposit("NFC Secure"); }; } catch(e){ stopScanning(); Swal.fire({icon:'error',title:'NFC Error',text:e}); }
+            } else { setTimeout(()=>{ stopScanning(); processDeposit("NFC (Simulasi)"); }, 3000); }
+        }
+        function stopScanning() { document.getElementById('scanner-ui').classList.add('hide'); if(html5QrCode) html5QrCode.stop().catch(e=>{}); }
+        function processDeposit(m){ Swal.fire({ title:'Mesin Terbuka!', html:`<p class='text-sm text-slate-500'>${m}</p><h3 class='font-bold text-green-600'>Masukkan Sampah...</h3>`, timer:2000, showConfirmButton:false }).then(()=>{ appState.user.balance+=3000; appState.user.kg+=1.2; addHistory("Setor Sampah", "+3000", "plus"); Swal.fire({icon:'success', title:'+3000 Poin', confirmButtonColor:'#15803d'}); }); }
+
+        /* --- MAPS --- */
+        function initMap(){
+            if(mapInstance)return;
+            const sby=[-7.275, 112.74]; mapInstance=L.map('map',{zoomControl:false}).setView(sby,13);
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{attribution:'© OSM'}).addTo(mapInstance);
+            appState.machines.forEach(m=>{
+                const icon = L.divIcon({className:'c', html:`<div style='background:${m.status==='Online'?'#22c55e':'#ef4444'};width:24px;height:24px;border:3px solid white;border-radius:50%;box-shadow:0 2px 5px rgba(0,0,0,0.3)'></div>`});
+                const marker = L.marker([m.lat,m.lng], {icon:icon}).addTo(mapInstance);
+                marker.bindPopup(`<div class="text-center p-3"><b class="text-slate-800 text-sm block mb-1">${m.name}</b><span class="text-[10px] ${m.status==='Online'?'text-green-600 bg-green-100':'text-red-600 bg-red-100'} px-2 py-0.5 rounded-full font-bold">${m.status}</span><a href="https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lng}" target="_blank" class="block mt-3 bg-blue-600 text-white text-xs font-bold py-2 rounded-lg">Rute</a></div>`);
+            });
+        }
+
+        /* --- SIDEBAR NAV --- */
+        function nav(tab,btn){
+            ['home','map','shop','profile'].forEach(i=>document.getElementById('tab-'+i).classList.add('hide'));
+            document.getElementById('tab-'+tab).classList.remove('hide');
+            document.querySelectorAll('.nav-btn').forEach(b=>{b.classList.remove('active-tab');});
+            btn.classList.add('active-tab');
+            if(tab==='map'&&mapInstance)setTimeout(()=>mapInstance.invalidateSize(),100);
+        }
+    </script>
+</body>
+</html>
