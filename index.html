@@ -84,15 +84,10 @@
         .full-modal { position: fixed; inset: 0; background: var(--bg-body); display: flex; flex-direction: column; transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); pointer-events: none; }
         .full-modal.open { transform: translateY(0); pointer-events: auto; }
         
-        /* NEWS HEADLINE (RESIZED & RESPONSIVE) */
         .news-headline { 
-            height: 200px; /* Lebar ideal untuk HP */
-            width: 100%;
-            border-radius: 20px; 
-            position: relative; overflow: hidden; 
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1); 
-            cursor: pointer; transition: transform 0.3s; 
-            margin-bottom: 1.5rem; 
+            height: 200px; width: 100%; border-radius: 20px; 
+            position: relative; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.1); 
+            cursor: pointer; transition: transform 0.3s; margin-bottom: 1.5rem; 
         }
         @media (min-width: 768px) { .news-headline { height: 300px; } }
         
@@ -110,14 +105,8 @@
         .faq-chip { background: #ffffff; border: 1px solid #e2e8f0; color: #334155 !important; padding: 8px 16px; border-radius: 20px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: 0.2s; }
         .faq-chip:hover { border-color: #10b981; color: #10b981 !important; background: #f0fdf4; }
         
-        /* FIX: FONT BUTTONS & UTILS */
-        .font-btn { 
-            background-color: var(--btn-bg); 
-            color: var(--btn-text) !important; 
-            border: 1px solid var(--border-color);
-            transition: all 0.2s;
-        } 
-        
+        /* UTILS */
+        .font-btn { background-color: var(--btn-bg); color: var(--btn-text) !important; border: 1px solid var(--border-color); transition: all 0.2s; }
         .btn-nav-circle { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); }
         
         /* ONBOARDING */
@@ -142,6 +131,14 @@
         .toggle-checkbox:checked + .toggle-label:after { left: calc(100% - 3px); transform: translateX(-100%); }
 
         @keyframes scan { 0% { top: 0; opacity: 0; } 50% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+
+        /* CUSTOM MARKER & MAP FIXES */
+        #map { height: 100%; width: 100%; z-index: 1; border-radius: 24px; } /* Z-index low */
+        .gps-btn { position: absolute; bottom: 20px; right: 20px; z-index: 400; width: 50px; height: 50px; background: var(--bg-card); border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2); color: var(--text-main); font-size: 1.2rem; cursor: pointer; }
+        
+        .custom-marker-icon { background-color: white; border-radius: 50%; border: 2px solid #10b981; display: flex; align-items: center; justify-content: center; color: #10b981; font-size: 1.2rem; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .user-pulse { width: 20px; height: 20px; background: #3b82f6; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 0 10px rgba(59, 130, 246, 0.3); animation: pulse-ring 2s infinite; }
+        @keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7); } 70% { box-shadow: 0 0 0 15px rgba(59, 130, 246, 0); } 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); } }
     </style>
 </head>
 <body onload="loadSettings()">
@@ -254,9 +251,11 @@
             </div>
 
             <div id="page-map" class="hide h-full relative fade-in">
-                <div class="absolute top-4 left-4 right-4 z-[400] bg-white p-3 rounded-2xl shadow-xl flex items-center"><i class="fas fa-search text-slate-400 ml-2"></i><input type="text" placeholder="Cari mesin RVM..." class="ml-3 flex-1 outline-none text-sm font-medium"></div>
-                <div id="map" class="shadow-lg border border-white/50"></div>
-                <button onclick="locateUser()" class="gps-btn"><i class="fas fa-crosshairs"></i></button>
+                <div style="height: calc(100vh - 120px); position: relative; border-radius: 20px; overflow: hidden;">
+                    <div class="absolute top-4 left-4 right-4 z-[400] bg-white p-3 rounded-2xl shadow-xl flex items-center"><i class="fas fa-search text-slate-400 ml-2"></i><input type="text" placeholder="Cari mesin RVM..." class="ml-3 flex-1 outline-none text-sm font-medium"></div>
+                    <div id="map" class="shadow-lg border border-white/50 w-full h-full"></div>
+                    <button onclick="locateUser()" class="gps-btn"><i class="fas fa-crosshairs"></i></button>
+                </div>
             </div>
 
             <div id="page-shop" class="hide pb-24 fade-in"><h2 class="font-bold text-2xl mb-6">Tukar Poin</h2><div class="bg-blue-600 text-white p-6 rounded-3xl mb-8 shadow-xl shadow-blue-200 relative overflow-hidden"><div class="absolute -right-6 -bottom-6 w-32 h-32 bg-white/10 rounded-full blur-xl"></div><p class="text-xs font-bold text-blue-200 uppercase tracking-wider mb-1">Saldo Tersedia</p><h3 class="text-3xl font-extrabold" id="shop-balance">0</h3></div><div class="grid grid-cols-2 gap-4" id="shop-container"></div></div>
@@ -268,8 +267,7 @@
                 <div class="flex gap-2 overflow-x-auto no-scrollbar mb-6 pb-2"><span class="text-xs font-bold self-center mr-2 opacity-50">Trending:</span><button onclick="document.getElementById('news-search').value='Inovasi'; renderNewsSystem()" class="news-tag tag-Inovasi">#Inovasi</button><button onclick="document.getElementById('news-search').value='Tips'; renderNewsSystem()" class="news-tag tag-Tips">#TipsHemat</button><button onclick="document.getElementById('news-search').value='Global'; renderNewsSystem()" class="news-tag tag-Global">#KrisisIklim</button></div>
                 <div id="news-featured" class="mb-6"></div>
                 <h3 class="font-bold mb-3 text-sm">Artikel Terbaru</h3>
-                
-                <div class="space-y-6" id="full-news-container"></div>
+                <div class="space-y-4" id="full-news-container"></div>
 
                 <div class="mt-8 border-t pt-6" style="border-color:var(--border-color)">
                     <h3 class="font-bold text-lg mb-4 flex items-center gap-2"><i class="fas fa-comments text-green-600"></i> Ruang Diskusi</h3>
@@ -309,7 +307,7 @@
                         <div><p class="font-bold text-sm" style="color:var(--text-main)">Nicholas</p><p class="text-xs opacity-60">Pembuat / Developer</p></div>
                         <a href="https://www.instagram.com/nicholss._xy?utm_source=qr&igsh=MWhzbjlqaThuaDNmcQ==" target="_blank" class="ml-auto bg-pink-500 text-white w-8 h-8 rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition"><i class="fab fa-instagram"></i></a>
                     </div>
-                    <div class="text-center border-t border-slate-100 pt-4"><p class="text-[10px] opacity-50">Waste Up v54.0</p><p class="text-[10px] opacity-40">© 2026 All Rights Reserved</p></div>
+                    <div class="text-center border-t border-slate-100 pt-4"><p class="text-[10px] opacity-50">Waste Up v56.0</p><p class="text-[10px] opacity-40">© 2026 All Rights Reserved</p></div>
                 </div>
             </div>
 
@@ -415,10 +413,10 @@
                 const feat = filtered[0];
                 document.getElementById('news-featured').innerHTML = `<div onclick="openNews(${feat.id})" class="news-headline" style="background-image: url('${feat.img}'); background-size: cover;"><div class="news-headline-content"><span class="bg-green-500 text-white px-2 py-1 rounded text-[10px] font-bold uppercase mb-2 inline-block">Headline</span><h2 class="text-xl font-bold leading-tight">${feat.title}</h2></div></div>`;
                 
-                // FIX: CHANGED LIST TO CARD STACK
+                // FIX: CARD LAYOUT (NOT CUT OFF)
                 document.getElementById('full-news-container').innerHTML = filtered.slice(1).map(n => `
                     <div onclick="openNews(${n.id})" class="modern-card p-0 overflow-hidden cursor-pointer hover:shadow-md transition">
-                        <div class="h-40 bg-gray-100 bg-cover bg-center relative" style="background-image: url('${n.img}')">
+                        <div class="h-48 bg-gray-100 bg-cover bg-center relative" style="background-image: url('${n.img}')">
                             <span class="absolute top-2 left-2 bg-white/90 backdrop-blur px-2 py-1 rounded-lg text-[10px] font-bold text-slate-800 shadow-sm">${n.loc}</span>
                         </div>
                         <div class="p-4">
@@ -432,8 +430,34 @@
                 `).join('');
             }
             if(document.getElementById('home-news-container')) {
-                document.getElementById('home-news-container').innerHTML = newsDatabase.map(n => `<div onclick="openNews(${n.id})" class="min-w-[200px] modern-card p-0 overflow-hidden cursor-pointer hover:shadow-md transition"><div class="h-32 bg-gray-100 bg-cover bg-center relative" style="background-image: url('${n.img}')"><span class="absolute top-2 left-2 bg-white/90 backdrop-blur px-2 py-1 rounded-lg text-[10px] font-bold text-slate-800 shadow-sm">${n.loc}</span></div><div class="p-3"><span class="news-tag tag-${n.category} mb-2 inline-block">${n.category}</span><h4 class="font-bold text-xs leading-snug line-clamp-2">${n.title}</h4></div></div>`).join('');
+                document.getElementById('home-news-container').innerHTML = newsDatabase.map(n => `<div onclick="openNews(${n.id})" class="min-w-[220px] modern-card p-0 overflow-hidden cursor-pointer hover:shadow-md transition"><div class="h-32 bg-gray-100 bg-cover bg-center relative" style="background-image: url('${n.img}')"><span class="absolute top-2 left-2 bg-white/90 backdrop-blur px-2 py-1 rounded-lg text-[10px] font-bold text-slate-800 shadow-sm">${n.loc}</span></div><div class="p-4"><span class="news-tag tag-${n.category} mb-2 inline-block">${n.category}</span><h4 class="font-bold text-sm leading-snug line-clamp-2">${n.title}</h4></div></div>`).join('');
             }
+        }
+
+        // --- DISCUSSION LOGIC ---
+        function renderDiscussion() {
+            const list = document.getElementById('discussion-list');
+            list.innerHTML = discussionData.map(d => `
+                <div class="flex gap-3">
+                    <img src="https://ui-avatars.com/api/?name=${d.name}&background=random" class="w-10 h-10 rounded-full flex-shrink-0">
+                    <div class="discussion-bubble flex-1">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs font-bold" style="color:var(--text-main)">${d.name} <span class="text-[10px] text-green-600 border border-green-200 px-1 rounded ml-1">${d.role}</span></span>
+                            <span class="text-[10px] opacity-50">${d.time}</span>
+                        </div>
+                        <p class="text-sm opacity-80" style="color:var(--text-main)">${d.text}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function postComment() {
+            const input = document.getElementById('discuss-input');
+            const text = input.value.trim();
+            if(!text) return;
+            discussionData.push({ name: currentUser.name, text: text, time: "Just now", role: "Kamu" });
+            input.value = '';
+            renderDiscussion();
         }
 
         function buy(n, p) { if(appData.balance>=p){ Swal.fire({title:`Tukar ${n}?`, icon:'question', showCancelButton:true, confirmButtonText:'Ya', confirmButtonColor:'#0f172a'}).then(r=>{if(r.isConfirmed){appData.balance-=p; addTransaction("Tukar "+n, p, "out", "shopping-bag", "blue"); Swal.fire('Berhasil!', '', 'success');}});}else Swal.fire({icon:'error', title:'Saldo Kurang'}); }
@@ -448,16 +472,58 @@
         function stopScan() { document.getElementById('scanner-ui').classList.add('hide'); if(html5QrCode) html5QrCode.stop().then(()=>{html5QrCode.clear();}); }
         async function startNFC() { Swal.fire({title:'Tempel NFC', html:'<div class="animate-pulse text-5xl text-blue-500 mb-4"><i class="fas fa-wifi"></i></div><p class="text-sm">Menunggu tag... (5s)</p>', showConfirmButton:false}); if('NDEFReader' in window){ try{const n=new NDEFReader(); await n.scan(); setTimeout(()=>{Swal.close();Swal.fire({icon:'error',title:'Gagal',text:'Waktu habis.'});},5000); n.onreading=()=>{Swal.close(); processTransaction();}; }catch(e){Swal.fire({icon:'error',text:e});}}else{setTimeout(()=>{Swal.close();Swal.fire({icon:'error',title:'Gagal',text:'Sensor tidak ditemukan.', confirmButtonColor:'#ef4444'});},2000);} }
 
-        function nav(id, btn) { ['home','map','shop','news','settings','profile'].forEach(p=>document.getElementById('page-'+p).classList.add('hide')); document.getElementById('page-'+id).classList.remove('hide'); document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); if(id==='map') setTimeout(initMap, 200); }
+        function nav(id, btn) {
+            // Hapus class 'active' dari SEMUA tombol
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            
+            // Tambahkan class 'active' HANYA ke tombol yang diklik (jika ada)
+            if (btn) btn.classList.add('active');
+
+            // Sembunyikan semua halaman
+            ['home', 'map', 'shop', 'news', 'settings', 'profile'].forEach(p => {
+                document.getElementById('page-' + p).classList.add('hide');
+            });
+
+            // Tampilkan halaman yang dipilih
+            document.getElementById('page-' + id).classList.remove('hide');
+
+            // Khusus halaman map, refresh ukuran agar tidak abu-abu
+            if (id === 'map') {
+                setTimeout(() => {
+                    initMap();
+                    if (mapInstance) mapInstance.invalidateSize();
+                }, 300);
+            }
+        }
+
         function toggleCS() { document.getElementById('cs-modal').classList.toggle('hide'); }
         
         function initMap() { 
             if(mapInstance) { mapInstance.invalidateSize(); return; }
             mapInstance = L.map('map').setView([-7.2575, 112.7521], 13); 
             L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png').addTo(mapInstance); 
-            [{n:"TP 3",lat:-7.2627,lng:112.7391},{n:"Taman Bungkul",lat:-7.2911,lng:112.7402}].forEach(l=>{ const g=`https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lng}`; L.marker([l.lat,l.lng]).addTo(mapInstance).bindPopup(`<b>${l.n}</b><br><span class="text-green-600 text-xs font-bold">● Online</span><br><a href="${g}" target="_blank" class="inline-block mt-2 bg-blue-600 text-white text-xs px-3 py-1 rounded">Buka Maps</a>`); }); 
+            [{n:"TP 3",lat:-7.2627,lng:112.7391},{n:"Taman Bungkul",lat:-7.2911,lng:112.7402}].forEach(l=>{ 
+                const icon = L.divIcon({ className: 'custom-marker-icon', html: '<i class="fas fa-recycle"></i>', iconSize: [40, 40] });
+                L.marker([l.lat,l.lng], {icon: icon}).addTo(mapInstance).bindPopup(`<b>${l.n}</b><br><span class="text-green-600 font-bold">● Online</span>`); 
+            }); 
         }
-        function locateUser() { if(!mapInstance) return; mapInstance.locate({setView:true, maxZoom:16}); mapInstance.on('locationfound', e=>{ if(userMarker)mapInstance.removeLayer(userMarker); userMarker=L.marker(e.latlng).addTo(mapInstance).bindPopup("Anda").openPopup(); L.circle(e.latlng, e.accuracy).addTo(mapInstance); }); }
+        function locateUser() { 
+            if(!mapInstance) return; mapInstance.locate({setView:true, maxZoom:16}); 
+            mapInstance.on('locationfound', e=>{ 
+                if(userMarker)mapInstance.removeLayer(userMarker); 
+                const userIcon = L.divIcon({ className: 'user-pulse', iconSize: [20, 20] });
+                userMarker=L.marker(e.latlng, {icon: userIcon}).addTo(mapInstance).bindPopup("Anda").openPopup(); 
+            }); 
+            // Fallback Simulation if GPS fails (For Demo)
+            mapInstance.on('locationerror', e=>{ 
+                const simLat = -7.2627; const simLng = 112.7391; // TP 3
+                if(userMarker)mapInstance.removeLayer(userMarker);
+                const userIcon = L.divIcon({ className: 'user-pulse', iconSize: [20, 20] });
+                userMarker=L.marker([simLat, simLng], {icon: userIcon}).addTo(mapInstance).bindPopup("Lokasi Simulasi").openPopup();
+                mapInstance.setView([simLat, simLng], 16);
+                Swal.fire('Info', 'Menggunakan lokasi simulasi (GPS Error)', 'info');
+            });
+        }
 
         // --- SMART CS ---
         const knowledgeBase = [
