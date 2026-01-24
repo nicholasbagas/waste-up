@@ -42,7 +42,6 @@
             --btn-text: #f8fafc;
         }
 
-        /* BASE STYLES */
         html { font-size: 16px; transition: font-size 0.3s ease; }
         body { 
             font-family: 'Plus Jakarta Sans', sans-serif; 
@@ -54,17 +53,81 @@
 
         /* LAYOUT */
         .app-shell { display: flex; height: 100vh; max-width: 1024px; margin: 0 auto; background: var(--bg-body); position: relative; }
-        .main-area { flex: 1; position: relative; overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth; padding: 0 24px; padding-bottom: 120px; }
+        .main-area { flex: 1; position: relative; overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth; padding: 0 24px; padding-bottom: 120px; transition: all 0.3s ease; }
         
-        /* SIDEBAR */
+        /* --- SIDEBAR TOGGLE LOGIC (NEW) --- */
         .sidebar { 
-            width: 88px; background: var(--sidebar-bg); border-right: 1px solid var(--border-color); 
-            display: flex; flex-direction: column; align-items: center; padding: 30px 0; z-index: 100; 
-            transition: background-color 0.3s; 
+            width: 88px; /* Default: Collapsed */
+            background: var(--sidebar-bg); 
+            border-right: 1px solid var(--border-color); 
+            display: flex; flex-direction: column; align-items: center; 
+            padding: 20px 12px; 
+            z-index: 100; 
+            transition: width 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), background-color 0.3s;
+            overflow: hidden; /* Hide overflowing text when collapsed */
         }
-        .nav-btn { width: 50px; height: 50px; border-radius: 16px; color: #94a3b8; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; transition: all 0.3s; }
+
+        /* EXPANDED STATE CLASS */
+        .sidebar.expanded {
+            width: 260px; /* Lebar saat dibuka */
+            align-items: flex-start; /* Align kiri saat dibuka */
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+
+        /* TOGGLE BUTTON */
+        .menu-toggle {
+            cursor: pointer;
+            width: 40px; height: 40px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--text-sub);
+            margin-bottom: 20px;
+            transition: 0.3s;
+        }
+        .menu-toggle:hover { background: var(--bg-body); color: #10b981; }
+        
+        /* LOGO LOGIC */
+        .sidebar-logo-container { display: flex; align-items: center; gap: 12px; margin-bottom: 30px; width: 100%; justify-content: center; }
+        .sidebar.expanded .sidebar-logo-container { justify-content: flex-start; }
+        
+        .logo-text { 
+            font-size: 1.25rem; font-weight: 800; color: #10b981; 
+            opacity: 0; transform: translateX(-20px); transition: 0.3s; display: none; white-space: nowrap;
+        }
+        .sidebar.expanded .logo-text { display: block; opacity: 1; transform: translateX(0); }
+
+        /* NAV BUTTONS LOGIC */
+        .nav-btn { 
+            width: 48px; height: 48px; 
+            border-radius: 14px; 
+            color: #94a3b8; 
+            display: flex; align-items: center; justify-content: center; /* Default Center */
+            margin-bottom: 8px; 
+            transition: all 0.3s; 
+            cursor: pointer; 
+            flex-shrink: 0;
+            position: relative;
+        }
+        
+        .sidebar.expanded .nav-btn { 
+            width: 100%; 
+            justify-content: flex-start; /* Left align text */
+            padding-left: 16px; 
+        }
+
+        .nav-btn i { font-size: 1.2rem; min-width: 24px; text-align: center; }
+        
+        /* TEXT LABELS */
+        .nav-text { 
+            font-size: 0.95rem; font-weight: 600; margin-left: 12px; 
+            opacity: 0; display: none; white-space: nowrap; transition: opacity 0.3s;
+        }
+        .sidebar.expanded .nav-text { display: block; opacity: 1; animation: fadeInText 0.4s ease forwards; }
+        @keyframes fadeInText { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+
         .nav-btn:hover { background: var(--bg-body); color: var(--text-sub); }
-        .nav-btn.active { background: linear-gradient(135deg, #10b981, #059669); color: white; box-shadow: 0 8px 15px rgba(16, 185, 129, 0.3); transform: scale(1.05); }
+        .nav-btn.active { background: linear-gradient(135deg, #10b981, #059669); color: white; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); }
 
         /* Z-INDEX MANAGEMENT */
         #onboarding { z-index: 5000; }
@@ -85,7 +148,7 @@
         .full-modal.open { transform: translateY(0); pointer-events: auto; }
         
         .news-headline { 
-            height: 200px; width: 100%; border-radius: 20px; 
+            width: 100%; aspect-ratio: 16/9; border-radius: 20px; 
             position: relative; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.1); 
             cursor: pointer; transition: transform 0.3s; margin-bottom: 1.5rem; 
         }
@@ -113,7 +176,7 @@
         #onboarding { position: fixed; inset: 0; background: white; display: flex; flex-direction: column; transition: opacity 0.5s ease; }
         .slide { display: none; flex: 1; flex-direction: column; align-items: center; justify-content: center; padding: 40px; text-align: center; animation: fadeInSlide 0.5s ease; }
         .slide.active { display: flex; }
-        .slide-img { width: 250px; height: 250px; object-fit: contain; margin-bottom: 30px; }
+        .slide-img { width: 220px; height: 220px; object-fit: contain; margin-bottom: 30px; aspect-ratio: 1/1; }
         .dot { width: 8px; height: 8px; background: #e2e8f0; border-radius: 50%; transition: 0.3s; }
         .dot.active { width: 24px; background: #10b981; border-radius: 10px; }
         @keyframes fadeInSlide { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
@@ -133,7 +196,7 @@
         @keyframes scan { 0% { top: 0; opacity: 0; } 50% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
 
         /* CUSTOM MARKER & MAP FIXES */
-        #map { height: 100%; width: 100%; z-index: 1; border-radius: 24px; } /* Z-index low */
+        #map { height: 100%; width: 100%; z-index: 1; border-radius: 20px; }
         .gps-btn { position: absolute; bottom: 20px; right: 20px; z-index: 400; width: 50px; height: 50px; background: var(--bg-card); border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2); color: var(--text-main); font-size: 1.2rem; cursor: pointer; }
         
         .custom-marker-icon { background-color: white; border-radius: 50%; border: 2px solid #10b981; display: flex; align-items: center; justify-content: center; color: #10b981; font-size: 1.2rem; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
@@ -172,7 +235,7 @@
             <button onclick="shareCurrentNews()" class="btn-nav-circle w-10 h-10 rounded-full shadow-lg flex items-center justify-center hover:scale-110 transition"><i class="fas fa-share-alt"></i></button>
         </div>
         <div class="flex-1 overflow-y-auto theme-bg pb-32" style="background-color: var(--bg-card);" onscroll="checkScroll(this)">
-            <img id="news-img-detail" src="" class="w-full h-[250px] object-cover rounded-b-[30px]">
+            <img id="news-img-detail" src="" class="w-full aspect-video object-cover rounded-b-[30px]">
             <div class="p-8">
                 <div class="flex items-center gap-2 mb-4">
                     <span class="px-3 py-1 rounded-full text-xs font-bold" id="news-tag-detail-bg"><span id="news-tag-detail-text">Kategori</span></span>
@@ -215,22 +278,32 @@
     </div>
 
     <div class="app-shell">
-        <div class="sidebar">
-            <div class="mb-10 w-10 h-10 bg-green-500 rounded-xl flex items-center justify-center text-white text-xl shadow-lg shadow-green-200"><i class="fas fa-leaf"></i></div>
-            <button onclick="nav('home', this)" class="nav-btn active"><i class="fas fa-home text-lg"></i></button>
-            <button onclick="nav('map', this)" class="nav-btn"><i class="fas fa-map-marked-alt text-lg"></i></button>
-            <button onclick="nav('shop', this)" class="nav-btn"><i class="fas fa-store text-lg"></i></button>
-            <button onclick="nav('news', this)" class="nav-btn"><i class="far fa-newspaper text-lg"></i></button>
-            <button onclick="nav('settings', this)" class="nav-btn"><i class="fas fa-cog text-lg"></i></button>
+        
+        <div class="sidebar" id="mainSidebar">
+            <div class="menu-toggle" onclick="toggleSidebar()">
+                <i class="fas fa-bars text-lg"></i>
+            </div>
+
+            <div class="sidebar-logo-container">
+                <div class="w-10 h-10 bg-green-500 rounded-xl flex items-center justify-center text-white text-xl shadow-lg shadow-green-200 flex-shrink-0"><i class="fas fa-leaf"></i></div>
+                <span class="logo-text">WasteUp</span>
+            </div>
+            
+            <button onclick="nav('home', this)" class="nav-btn active"><i class="fas fa-home"></i><span class="nav-text">Beranda</span></button>
+            <button onclick="nav('map', this)" class="nav-btn"><i class="fas fa-map-marked-alt"></i><span class="nav-text">Peta RVM</span></button>
+            <button onclick="nav('shop', this)" class="nav-btn"><i class="fas fa-store"></i><span class="nav-text">Tukar Poin</span></button>
+            <button onclick="nav('news', this)" class="nav-btn"><i class="far fa-newspaper"></i><span class="nav-text">Wawasan</span></button>
+            <button onclick="nav('settings', this)" class="nav-btn"><i class="fas fa-cog"></i><span class="nav-text">Setelan</span></button>
+            
             <div class="flex-1"></div>
-            <button onclick="toggleCS()" class="nav-btn text-blue-500 bg-blue-50 hover:bg-blue-100"><i class="fas fa-headset text-lg"></i></button>
-            <button onclick="doLogout()" class="nav-btn text-red-500 hover:bg-red-50"><i class="fas fa-sign-out-alt text-lg"></i></button>
+            <button onclick="toggleCS()" class="nav-btn text-blue-500 bg-blue-50 hover:bg-blue-100"><i class="fas fa-headset"></i><span class="nav-text">Bantuan</span></button>
+            <button onclick="doLogout()" class="nav-btn text-red-500 hover:bg-red-50"><i class="fas fa-sign-out-alt"></i><span class="nav-text">Keluar</span></button>
         </div>
 
         <div class="main-area">
             <header class="pt-8 pb-6 flex justify-between items-center sticky top-0 backdrop-blur-sm z-50">
                 <div class="flex items-center gap-3"><img id="user-avatar" src="" class="w-11 h-11 rounded-full border-2 border-white shadow-sm"><div><h2 class="font-bold text-base" id="user-name">Guest</h2><span id="level-badge" class="bg-slate-200 text-slate-600 text-[10px] px-2 py-0.5 rounded-full font-bold">Beginner</span></div></div>
-                <div onclick="nav('profile', document.querySelectorAll('.nav-btn')[4])" class="modern-card px-4 py-2 border-slate-100 shadow-sm cursor-pointer active:scale-95 transition flex flex-col justify-center"><p class="text-[10px] font-bold uppercase" style="color:var(--text-sub)">Poin Anda</p><p class="text-lg font-extrabold text-green-600" id="display-balance">0</p></div>
+                <div onclick="nav('profile', document.querySelectorAll('.nav-btn')[5])" class="modern-card px-4 py-2 border-slate-100 shadow-sm cursor-pointer active:scale-95 transition flex flex-col justify-center"><p class="text-[10px] font-bold uppercase" style="color:var(--text-sub)">Poin Anda</p><p class="text-lg font-extrabold text-green-600" id="display-balance">0</p></div>
             </header>
 
             <div id="page-home" class="fade-in pb-24">
@@ -262,7 +335,6 @@
             
             <div id="page-news" class="hide pb-24 fade-in">
                 <h2 class="font-bold text-2xl mb-4">Wawasan Lingkungan</h2>
-                
                 <div class="search-bar-container modern-card flex items-center mb-6 p-2"><i class="fas fa-search text-slate-400 ml-3"></i><input type="text" id="news-search" class="flex-1 p-2 outline-none text-sm bg-transparent theme-text" placeholder="Cari artikel (ex: plastik, energi)..." onkeyup="renderNewsSystem()"></div>
                 <div class="flex gap-2 overflow-x-auto no-scrollbar mb-6 pb-2"><span class="text-xs font-bold self-center mr-2 opacity-50">Trending:</span><button onclick="document.getElementById('news-search').value='Inovasi'; renderNewsSystem()" class="news-tag tag-Inovasi">#Inovasi</button><button onclick="document.getElementById('news-search').value='Tips'; renderNewsSystem()" class="news-tag tag-Tips">#TipsHemat</button><button onclick="document.getElementById('news-search').value='Global'; renderNewsSystem()" class="news-tag tag-Global">#KrisisIklim</button></div>
                 <div id="news-featured" class="mb-6"></div>
@@ -307,7 +379,7 @@
                         <div><p class="font-bold text-sm" style="color:var(--text-main)">Nicholas</p><p class="text-xs opacity-60">Pembuat / Developer</p></div>
                         <a href="https://www.instagram.com/nicholss._xy?utm_source=qr&igsh=MWhzbjlqaThuaDNmcQ==" target="_blank" class="ml-auto bg-pink-500 text-white w-8 h-8 rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition"><i class="fab fa-instagram"></i></a>
                     </div>
-                    <div class="text-center border-t border-slate-100 pt-4"><p class="text-[10px] opacity-50">Waste Up v56.0</p><p class="text-[10px] opacity-40">© 2026 All Rights Reserved</p></div>
+                    <div class="text-center border-t border-slate-100 pt-4"><p class="text-[10px] opacity-50">Waste Up v59.0</p><p class="text-[10px] opacity-40">© 2026 All Rights Reserved</p></div>
                 </div>
             </div>
 
@@ -318,16 +390,22 @@
     <div id="cs-modal" class="fixed bottom-6 right-6 w-80 bg-white rounded-2xl shadow-2xl border border-slate-100 z-[100] hide flex flex-col overflow-hidden h-[500px]"><div class="bg-slate-900 text-white p-4 flex justify-between items-center shadow-md"><div class="flex items-center gap-3"><div class="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center text-sm shadow-inner relative"><i class="fas fa-robot"></i><div class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-300 border-2 border-slate-900 rounded-full"></div></div><div><h3 class="font-bold text-sm" id="cs-name">AI Support</h3><p class="text-[10px] text-green-400 font-mono" id="cs-status">● ONLINE</p></div></div><button onclick="toggleCS()" class="text-slate-400 hover:text-white transition"><i class="fas fa-times"></i></button></div><div class="p-3 bg-slate-50 border-b border-slate-100 overflow-x-auto whitespace-nowrap no-scrollbar flex gap-2"><button onclick="sendQuickMsg('Cara dapat poin?')" class="faq-chip">💰 Dapat Poin</button><button onclick="sendQuickMsg('Dimana lokasi mesin?')" class="faq-chip">📍 Lokasi</button><button onclick="sendQuickMsg('Cara Logout')" class="faq-chip">🚪 Logout</button></div><div id="chat-box" class="flex-1 p-4 overflow-y-auto flex flex-col bg-white gap-2"><div class="chat-bot">Halo! 👋 Saya AI Waste Up. Silakan tanya apa saja!</div></div><div id="typing-indicator" class="chat-typing px-4" style="display:none">AI sedang mengetik...</div><div class="p-3 bg-white border-t border-slate-100 flex gap-2"><input id="chat-input" type="text" class="flex-1 bg-slate-50 text-slate-800 rounded-xl px-4 py-2 text-sm outline-none border border-slate-200 focus:border-green-500 transition" placeholder="Tulis pesan..." onkeypress="if(event.key==='Enter') sendChat()"><button onclick="sendChat()" class="bg-slate-900 text-white w-10 rounded-xl hover:bg-slate-800 active:scale-90 transition shadow-lg"><i class="fas fa-paper-plane text-xs"></i></button></div></div>
 
     <script>
+        // --- INIT APP ---
+        function initApp() {
+            loadSettings();
+        }
+
+        // --- SIDEBAR TOGGLE ---
+        function toggleSidebar() {
+            const sidebar = document.getElementById('mainSidebar');
+            sidebar.classList.toggle('expanded');
+        }
+
         // --- DATA ---
         let appData = { balance: 25000, xp: 0, level: 'Beginner', kg: 12.5, history: [{ title: "Bonus Login", amount: 25000, type: "in", date: "Baru saja", icon: "gift", color: "emerald" }] };
         let currentUser = { name: "Guest" }; let usedTokens = []; let mapLoaded = false; let mapInstance; let userMarker; let html5QrCode; let currentActiveNews = null; let readNewsIds = [];
 
-        // DISCUSSION DATA
-        let discussionData = [
-            { name: "Siti Aminah", text: "Setuju banget! Sampah plastik emang masalah serius.", time: "2m ago", role: "Warga" },
-            { name: "Budi Santoso", text: "Mesin RVM di Taman Bungkul sering penuh nih, tolong ditambah.", time: "1h ago", role: "Member" }
-        ];
-
+        let discussionData = [{ name: "Siti Aminah", text: "Setuju banget! Sampah plastik emang masalah serius.", time: "2m ago", role: "Warga" }, { name: "Budi Santoso", text: "Mesin RVM di Taman Bungkul sering penuh nih, tolong ditambah.", time: "1h ago", role: "Member" }];
         const newsDatabase = [
             { id: 1, title: "Mikroplastik di Ciliwung Meningkat 20%", category: "Global", loc: "Jakarta", time: "5m read", img: "https://images.unsplash.com/photo-1621451537084-482c73073a0f?w=500", content: "Penelitian terbaru menunjukkan kadar mikroplastik di sungai Ciliwung meningkat 20% tahun ini. Sampah sachet menjadi penyumbang terbesar." },
             { id: 2, title: "Suroboyo Bus: Tiket dari Botol Plastik", category: "Inovasi", loc: "Surabaya", time: "3m read", img: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=500", content: "Inovasi pembayaran transportasi umum di Surabaya ini berhasil mengumpulkan 5 ton plastik per bulan. Cukup bawa 3 botol besar untuk 1 tiket." },
@@ -340,7 +418,7 @@
         ];
         const products = [{name: "GoPay 10k", price: 10000, color: "blue", icon: "wallet"}, {name: "Token PLN", price: 20000, color: "yellow", icon: "bolt"}, {name: "Donasi", price: 5000, color: "green", icon: "tree"}];
 
-        // --- SETTINGS LOGIC ---
+        // --- SETTINGS ---
         function loadSettings() {
             const theme = localStorage.getItem('theme');
             if (theme === 'dark') { document.body.classList.add('dark-mode'); document.getElementById('darkModeToggle').checked = true; }
@@ -367,10 +445,7 @@
         }
         function endOnboarding() {
             document.getElementById('onboarding').style.opacity = '0';
-            setTimeout(() => { 
-                document.getElementById('onboarding').style.display = 'none'; 
-                const l = document.getElementById('login-page'); l.style.display = 'flex'; setTimeout(() => l.style.opacity = '1', 50); 
-            }, 500);
+            setTimeout(() => { document.getElementById('onboarding').style.display = 'none'; const l = document.getElementById('login-page'); l.style.display = 'flex'; setTimeout(() => l.style.opacity = '1', 50); }, 500);
         }
 
         // --- AUTH ---
@@ -388,10 +463,24 @@
             document.getElementById('login-page').style.opacity = '0';
             setTimeout(() => { document.getElementById('login-page').style.display = 'none'; refreshUI(); }, 500);
         }
-        function doLogout() { Swal.fire({title:'Keluar?', text:'Sesi akan berakhir.', icon:'warning', showCancelButton:true, confirmButtonText:'Ya', confirmButtonColor:'#ef4444'}).then(r=>{if(r.isConfirmed) { const l = document.getElementById('login-page'); l.style.display='flex'; setTimeout(()=>l.style.opacity='1',50); document.getElementById('btnLoginEmail').innerHTML='Masuk'; document.getElementById('emailInput').value=''; document.getElementById('passInput').value=''; document.getElementById('login-page').innerHTML = originalLoginHTML; }}); }
+        function doLogout() {
+            Swal.fire({
+                title: 'Keluar Akun?', text: "Sesi Anda akan diakhiri.", icon: 'warning',
+                showCancelButton: true, confirmButtonColor: '#ef4444', confirmButtonText: 'Ya, Keluar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Swal.fire({title: 'Logging out...', timer: 800, didOpen: () => { Swal.showLoading() }}).then(() => {
+                        document.getElementById('emailInput').value = ''; document.getElementById('passInput').value = '';
+                        const loginPage = document.getElementById('login-page');
+                        loginPage.style.display = 'flex'; void loginPage.offsetWidth; loginPage.style.opacity = '1';
+                        nav('home', document.querySelectorAll('.nav-btn')[0]);
+                    });
+                }
+            });
+        }
         const originalLoginHTML = document.getElementById('login-page').innerHTML;
 
-        // --- MAIN UI ---
+        // --- CORE UI ---
         function refreshUI() {
             document.getElementById('user-name').innerText=currentUser.name; document.getElementById('profile-name').innerText=currentUser.name;
             const av = `https://ui-avatars.com/api/?name=${currentUser.name}&background=10b981&color=fff`;
@@ -416,7 +505,7 @@
                 // FIX: CARD LAYOUT (NOT CUT OFF)
                 document.getElementById('full-news-container').innerHTML = filtered.slice(1).map(n => `
                     <div onclick="openNews(${n.id})" class="modern-card p-0 overflow-hidden cursor-pointer hover:shadow-md transition">
-                        <div class="h-48 bg-gray-100 bg-cover bg-center relative" style="background-image: url('${n.img}')">
+                        <div class="h-40 bg-gray-100 bg-cover bg-center relative" style="background-image: url('${n.img}')">
                             <span class="absolute top-2 left-2 bg-white/90 backdrop-blur px-2 py-1 rounded-lg text-[10px] font-bold text-slate-800 shadow-sm">${n.loc}</span>
                         </div>
                         <div class="p-4">
@@ -430,7 +519,18 @@
                 `).join('');
             }
             if(document.getElementById('home-news-container')) {
-                document.getElementById('home-news-container').innerHTML = newsDatabase.map(n => `<div onclick="openNews(${n.id})" class="min-w-[220px] modern-card p-0 overflow-hidden cursor-pointer hover:shadow-md transition"><div class="h-32 bg-gray-100 bg-cover bg-center relative" style="background-image: url('${n.img}')"><span class="absolute top-2 left-2 bg-white/90 backdrop-blur px-2 py-1 rounded-lg text-[10px] font-bold text-slate-800 shadow-sm">${n.loc}</span></div><div class="p-4"><span class="news-tag tag-${n.category} mb-2 inline-block">${n.category}</span><h4 class="font-bold text-sm leading-snug line-clamp-2">${n.title}</h4></div></div>`).join('');
+                // FIXED: Aspect Ratio for Home Carousel
+                document.getElementById('home-news-container').innerHTML = newsDatabase.map(n => `
+                    <div onclick="openNews(${n.id})" class="min-w-[200px] modern-card p-0 overflow-hidden cursor-pointer hover:shadow-md transition" style="aspect-ratio: 4/3;">
+                        <div class="h-32 bg-gray-100 bg-cover bg-center relative" style="background-image: url('${n.img}')">
+                            <span class="absolute top-2 left-2 bg-white/90 backdrop-blur px-2 py-1 rounded-lg text-[10px] font-bold text-slate-800 shadow-sm">${n.loc}</span>
+                        </div>
+                        <div class="p-3">
+                            <span class="news-tag tag-${n.category} mb-2 inline-block">${n.category}</span>
+                            <h4 class="font-bold text-xs leading-snug line-clamp-2">${n.title}</h4>
+                        </div>
+                    </div>
+                `).join('');
             }
         }
 
@@ -473,56 +573,24 @@
         async function startNFC() { Swal.fire({title:'Tempel NFC', html:'<div class="animate-pulse text-5xl text-blue-500 mb-4"><i class="fas fa-wifi"></i></div><p class="text-sm">Menunggu tag... (5s)</p>', showConfirmButton:false}); if('NDEFReader' in window){ try{const n=new NDEFReader(); await n.scan(); setTimeout(()=>{Swal.close();Swal.fire({icon:'error',title:'Gagal',text:'Waktu habis.'});},5000); n.onreading=()=>{Swal.close(); processTransaction();}; }catch(e){Swal.fire({icon:'error',text:e});}}else{setTimeout(()=>{Swal.close();Swal.fire({icon:'error',title:'Gagal',text:'Sensor tidak ditemukan.', confirmButtonColor:'#ef4444'});},2000);} }
 
         function nav(id, btn) {
-            // Hapus class 'active' dari SEMUA tombol
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-            
-            // Tambahkan class 'active' HANYA ke tombol yang diklik (jika ada)
             if (btn) btn.classList.add('active');
-
-            // Sembunyikan semua halaman
-            ['home', 'map', 'shop', 'news', 'settings', 'profile'].forEach(p => {
-                document.getElementById('page-' + p).classList.add('hide');
-            });
-
-            // Tampilkan halaman yang dipilih
+            ['home', 'map', 'shop', 'news', 'settings', 'profile'].forEach(p => { document.getElementById('page-' + p).classList.add('hide'); });
             document.getElementById('page-' + id).classList.remove('hide');
-
-            // Khusus halaman map, refresh ukuran agar tidak abu-abu
-            if (id === 'map') {
-                setTimeout(() => {
-                    initMap();
-                    if (mapInstance) mapInstance.invalidateSize();
-                }, 300);
-            }
+            if (id === 'map') { setTimeout(() => { initMap(); if (mapInstance) mapInstance.invalidateSize(); }, 300); }
         }
-
         function toggleCS() { document.getElementById('cs-modal').classList.toggle('hide'); }
         
         function initMap() { 
             if(mapInstance) { mapInstance.invalidateSize(); return; }
             mapInstance = L.map('map').setView([-7.2575, 112.7521], 13); 
             L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png').addTo(mapInstance); 
-            [{n:"TP 3",lat:-7.2627,lng:112.7391},{n:"Taman Bungkul",lat:-7.2911,lng:112.7402}].forEach(l=>{ 
-                const icon = L.divIcon({ className: 'custom-marker-icon', html: '<i class="fas fa-recycle"></i>', iconSize: [40, 40] });
-                L.marker([l.lat,l.lng], {icon: icon}).addTo(mapInstance).bindPopup(`<b>${l.n}</b><br><span class="text-green-600 font-bold">● Online</span>`); 
-            }); 
+            [{n:"TP 3",lat:-7.2627,lng:112.7391},{n:"Taman Bungkul",lat:-7.2911,lng:112.7402}].forEach(l=>{ const icon = L.divIcon({ className: 'custom-marker-icon', html: '<i class="fas fa-recycle"></i>', iconSize: [40, 40] }); L.marker([l.lat,l.lng], {icon: icon}).addTo(mapInstance).bindPopup(`<b>${l.n}</b><br><span class="text-green-600 font-bold">● Online</span>`); }); 
         }
         function locateUser() { 
             if(!mapInstance) return; mapInstance.locate({setView:true, maxZoom:16}); 
-            mapInstance.on('locationfound', e=>{ 
-                if(userMarker)mapInstance.removeLayer(userMarker); 
-                const userIcon = L.divIcon({ className: 'user-pulse', iconSize: [20, 20] });
-                userMarker=L.marker(e.latlng, {icon: userIcon}).addTo(mapInstance).bindPopup("Anda").openPopup(); 
-            }); 
-            // Fallback Simulation if GPS fails (For Demo)
-            mapInstance.on('locationerror', e=>{ 
-                const simLat = -7.2627; const simLng = 112.7391; // TP 3
-                if(userMarker)mapInstance.removeLayer(userMarker);
-                const userIcon = L.divIcon({ className: 'user-pulse', iconSize: [20, 20] });
-                userMarker=L.marker([simLat, simLng], {icon: userIcon}).addTo(mapInstance).bindPopup("Lokasi Simulasi").openPopup();
-                mapInstance.setView([simLat, simLng], 16);
-                Swal.fire('Info', 'Menggunakan lokasi simulasi (GPS Error)', 'info');
-            });
+            mapInstance.on('locationfound', e=>{ if(userMarker)mapInstance.removeLayer(userMarker); const userIcon = L.divIcon({ className: 'user-pulse', iconSize: [20, 20] }); userMarker=L.marker(e.latlng, {icon: userIcon}).addTo(mapInstance).bindPopup("Anda").openPopup(); }); 
+            mapInstance.on('locationerror', e=>{ const simLat = -7.2627; const simLng = 112.7391; if(userMarker)mapInstance.removeLayer(userMarker); const userIcon = L.divIcon({ className: 'user-pulse', iconSize: [20, 20] }); userMarker=L.marker([simLat, simLng], {icon: userIcon}).addTo(mapInstance).bindPopup("Lokasi Simulasi").openPopup(); mapInstance.setView([simLat, simLng], 16); Swal.fire('Info', 'Menggunakan lokasi simulasi (GPS Error)', 'info'); });
         }
 
         // --- SMART CS ---
