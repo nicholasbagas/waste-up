@@ -42,6 +42,7 @@
             --btn-text: #f8fafc;
         }
 
+        /* BASE STYLES */
         html { font-size: 16px; transition: font-size 0.3s ease; }
         body { 
             font-family: 'Plus Jakarta Sans', sans-serif; 
@@ -53,89 +54,35 @@
 
         /* LAYOUT */
         .app-shell { display: flex; height: 100vh; max-width: 1024px; margin: 0 auto; background: var(--bg-body); position: relative; }
-        .main-area { flex: 1; position: relative; overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth; padding: 0 24px; padding-bottom: 120px; transition: all 0.3s ease; }
+        .main-area { flex: 1; position: relative; overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth; padding: 0 24px; padding-bottom: 120px; }
         
-        /* --- SIDEBAR TOGGLE LOGIC (NEW) --- */
+        /* SIDEBAR */
         .sidebar { 
-            width: 88px; /* Default: Collapsed */
-            background: var(--sidebar-bg); 
-            border-right: 1px solid var(--border-color); 
-            display: flex; flex-direction: column; align-items: center; 
-            padding: 20px 12px; 
-            z-index: 100; 
-            transition: width 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), background-color 0.3s;
-            overflow: hidden; /* Hide overflowing text when collapsed */
+            position: fixed; top: 0; left: -280px; width: 260px; height: 100vh;
+            background: var(--sidebar-bg); border-right: 1px solid var(--border-color); 
+            display: flex; flex-direction: column; padding: 24px; z-index: 5000; 
+            transition: left 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 10px 0 30px rgba(0,0,0,0.1);
+            overflow-y: auto;
         }
+        .sidebar.active { left: 0; }
+        .sidebar-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 4999; opacity: 0; pointer-events: none; transition: 0.3s; backdrop-filter: blur(2px); }
+        .sidebar-backdrop.active { opacity: 1; pointer-events: auto; }
 
-        /* EXPANDED STATE CLASS */
-        .sidebar.expanded {
-            width: 260px; /* Lebar saat dibuka */
-            align-items: flex-start; /* Align kiri saat dibuka */
-            padding-left: 20px;
-            padding-right: 20px;
-        }
-
-        /* TOGGLE BUTTON */
-        .menu-toggle {
-            cursor: pointer;
-            width: 40px; height: 40px;
-            border-radius: 12px;
-            display: flex; align-items: center; justify-content: center;
-            color: var(--text-sub);
-            margin-bottom: 20px;
-            transition: 0.3s;
-        }
-        .menu-toggle:hover { background: var(--bg-body); color: #10b981; }
+        .header-menu-btn { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); cursor: pointer; transition: 0.2s; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
         
-        /* LOGO LOGIC */
-        .sidebar-logo-container { display: flex; align-items: center; gap: 12px; margin-bottom: 30px; width: 100%; justify-content: center; }
-        .sidebar.expanded .sidebar-logo-container { justify-content: flex-start; }
-        
-        .logo-text { 
-            font-size: 1.25rem; font-weight: 800; color: #10b981; 
-            opacity: 0; transform: translateX(-20px); transition: 0.3s; display: none; white-space: nowrap;
-        }
-        .sidebar.expanded .logo-text { display: block; opacity: 1; transform: translateX(0); }
-
-        /* NAV BUTTONS LOGIC */
-        .nav-btn { 
-            width: 48px; height: 48px; 
-            border-radius: 14px; 
-            color: #94a3b8; 
-            display: flex; align-items: center; justify-content: center; /* Default Center */
-            margin-bottom: 8px; 
-            transition: all 0.3s; 
-            cursor: pointer; 
-            flex-shrink: 0;
-            position: relative;
-        }
-        
-        .sidebar.expanded .nav-btn { 
-            width: 100%; 
-            justify-content: flex-start; /* Left align text */
-            padding-left: 16px; 
-        }
-
-        .nav-btn i { font-size: 1.2rem; min-width: 24px; text-align: center; }
-        
-        /* TEXT LABELS */
-        .nav-text { 
-            font-size: 0.95rem; font-weight: 600; margin-left: 12px; 
-            opacity: 0; display: none; white-space: nowrap; transition: opacity 0.3s;
-        }
-        .sidebar.expanded .nav-text { display: block; opacity: 1; animation: fadeInText 0.4s ease forwards; }
-        @keyframes fadeInText { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
-
+        .nav-btn { width: 100%; padding: 12px 16px; border-radius: 14px; color: #94a3b8; display: flex; align-items: center; gap: 16px; margin-bottom: 8px; transition: all 0.2s; cursor: pointer; font-weight: 600; font-size: 0.95rem; }
         .nav-btn:hover { background: var(--bg-body); color: var(--text-sub); }
         .nav-btn.active { background: linear-gradient(135deg, #10b981, #059669); color: white; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); }
+        .nav-btn i { width: 24px; text-align: center; font-size: 1.2rem; }
 
         /* Z-INDEX MANAGEMENT */
-        #onboarding { z-index: 5000; }
-        #login-page { z-index: 4000; }
-        .full-modal { z-index: 3000; }
-        .scanner-modal { z-index: 3500; }
-        #cs-modal { z-index: 2000; }
-        header { z-index: 50; }
+        #onboarding { z-index: 9999; }
+        #login-page { z-index: 9000; }
+        .full-modal { z-index: 6000; }
+        .scanner-modal { z-index: 8000; }
+        #cs-modal { z-index: 5500; }
+        header { z-index: 40; }
 
         /* UI COMPONENTS */
         .hero-card { background: linear-gradient(120deg, #059669, #10b981); color: white; border-radius: 30px; padding: 24px; position: relative; overflow: hidden; box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3); margin-bottom: 1.5rem; }
@@ -143,26 +90,17 @@
         .modern-card { background: var(--bg-card); border-radius: 24px; padding: 20px; box-shadow: 0 5px 20px rgba(0,0,0,0.03); border: 1px solid var(--border-color); }
         .setting-item { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--border-color); }
 
-        /* NEWS READER FIXES */
+        /* NEWS READER */
         .full-modal { position: fixed; inset: 0; background: var(--bg-body); display: flex; flex-direction: column; transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); pointer-events: none; }
         .full-modal.open { transform: translateY(0); pointer-events: auto; }
-        
-        .news-headline { 
-            width: 100%; aspect-ratio: 16/9; border-radius: 20px; 
-            position: relative; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.1); 
-            cursor: pointer; transition: transform 0.3s; margin-bottom: 1.5rem; 
-        }
-        @media (min-width: 768px) { .news-headline { height: 300px; } }
-        
+        .news-headline { width: 100%; aspect-ratio: 16/9; border-radius: 20px; position: relative; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.3s; margin-bottom: 1.5rem; }
         .news-headline-content { position: absolute; bottom: 0; left: 0; right: 0; padding: 20px; background: linear-gradient(to top, rgba(0,0,0,0.9) 10%, transparent); color: white; }
         .news-tag { padding: 4px 10px; border-radius: 20px; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
         .tag-Inovasi { background: #dbeafe; color: #1e40af; } .tag-Edukasi { background: #fef9c3; color: #854d0e; } .tag-Global { background: #fee2e2; color: #991b1b; } .tag-Tips { background: #dcfce7; color: #166534; }
 
-        /* DISCUSSION */
+        /* DISCUSSION & CHAT */
         .discussion-bubble { background-color: var(--chat-bubble); border-radius: 0 16px 16px 16px; padding: 12px; font-size: 0.9rem; border: 1px solid var(--border-color); }
         .discussion-input { background: var(--input-bg); color: var(--text-main); border: 1px solid var(--border-color); }
-
-        /* CHAT */
         .chat-user { background: #10b981; color: white; align-self: flex-end; border-radius: 18px 18px 4px 18px; padding: 10px 16px; margin-bottom: 6px; font-size: 0.9rem; max-width: 85%; }
         .chat-bot { background: var(--bg-card); color: var(--text-main); align-self: flex-start; border-radius: 18px 18px 18px 4px; padding: 10px 16px; margin-bottom: 6px; font-size: 0.9rem; max-width: 85%; border: 1px solid var(--border-color); }
         .faq-chip { background: #ffffff; border: 1px solid #e2e8f0; color: #334155 !important; padding: 8px 16px; border-radius: 20px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: 0.2s; }
@@ -171,16 +109,6 @@
         /* UTILS */
         .font-btn { background-color: var(--btn-bg); color: var(--btn-text) !important; border: 1px solid var(--border-color); transition: all 0.2s; }
         .btn-nav-circle { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); }
-        
-        /* ONBOARDING */
-        #onboarding { position: fixed; inset: 0; background: white; display: flex; flex-direction: column; transition: opacity 0.5s ease; }
-        .slide { display: none; flex: 1; flex-direction: column; align-items: center; justify-content: center; padding: 40px; text-align: center; animation: fadeInSlide 0.5s ease; }
-        .slide.active { display: flex; }
-        .slide-img { width: 220px; height: 220px; object-fit: contain; margin-bottom: 30px; aspect-ratio: 1/1; }
-        .dot { width: 8px; height: 8px; background: #e2e8f0; border-radius: 50%; transition: 0.3s; }
-        .dot.active { width: 24px; background: #10b981; border-radius: 10px; }
-        @keyframes fadeInSlide { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        
         .hide { display: none !important; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .fade-in { animation: fadeIn 0.6s ease-out forwards; opacity: 0; transform: translateY(10px); }
@@ -193,12 +121,54 @@
         .toggle-label:after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; background: #fff; border-radius: 90px; transition: 0.3s; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
         .toggle-checkbox:checked + .toggle-label:after { left: calc(100% - 3px); transform: translateX(-100%); }
 
+        /* ONBOARDING FIX (NO OVERLAP) */
+        #onboarding { 
+            position: fixed; inset: 0; background: white; 
+            display: flex; flex-direction: column; 
+            transition: opacity 0.5s ease; 
+        }
+        .slide { 
+            display: none; 
+            flex: 1; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            padding: 40px; 
+            padding-bottom: 150px; /* FIXED: Ruang untuk tombol bawah */
+            text-align: center; 
+            animation: fadeInSlide 0.5s ease;
+            height: 100%;
+        }
+        .slide.active { display: flex; }
+        .slide-img { 
+            width: 100%; 
+            max-width: 250px; 
+            max-height: 250px; /* Limit height */
+            object-fit: contain; 
+            margin-bottom: 30px; 
+        }
+        /* Footer Onboarding (Agar tombol tidak melayang sembarangan) */
+        .onboarding-footer {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            padding: 20px 32px 40px 32px;
+            background: linear-gradient(to top, white 80%, transparent);
+            z-index: 50;
+        }
+
+        .dot { width: 8px; height: 8px; background: #e2e8f0; border-radius: 50%; transition: 0.3s; }
+        .dot.active { width: 24px; background: #10b981; border-radius: 10px; }
+        @keyframes fadeInSlide { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* SCANNER FIX */
+        .scanner-modal { position: fixed; inset: 0; background: black; display: flex; flex-direction: column; z-index: 8000; }
+        #reader { width: 100%; height: 100%; object-fit: cover; background: black; }
+        .scan-box { width: 260px; height: 260px; border: 4px solid #10b981; border-radius: 30px; position: relative; }
+        .scan-line { position: absolute; width: 100%; height: 3px; background: #34d399; animation: scan 2s infinite ease-in-out; }
         @keyframes scan { 0% { top: 0; opacity: 0; } 50% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
 
-        /* CUSTOM MARKER & MAP FIXES */
+        /* MAP */
         #map { height: 100%; width: 100%; z-index: 1; border-radius: 20px; }
         .gps-btn { position: absolute; bottom: 20px; right: 20px; z-index: 400; width: 50px; height: 50px; background: var(--bg-card); border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2); color: var(--text-main); font-size: 1.2rem; cursor: pointer; }
-        
         .custom-marker-icon { background-color: white; border-radius: 50%; border: 2px solid #10b981; display: flex; align-items: center; justify-content: center; color: #10b981; font-size: 1.2rem; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
         .user-pulse { width: 20px; height: 20px; background: #3b82f6; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 0 10px rgba(59, 130, 246, 0.3); animation: pulse-ring 2s infinite; }
         @keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7); } 70% { box-shadow: 0 0 0 15px rgba(59, 130, 246, 0); } 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); } }
@@ -210,21 +180,29 @@
         <div class="slide active">
             <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" class="slide-img">
             <h2 class="text-2xl font-extrabold text-slate-900 mb-4">Revolusi Daur Ulang</h2>
-            <p class="text-slate-500 leading-relaxed mb-8">WasteUp mengintegrasikan **IoT** dan **Ekonomi Sirkular**. Ubah sampah botol plastik menjadi mata uang digital.</p>
+            <p class="text-slate-500 leading-relaxed">WasteUp mengintegrasikan **IoT** dan **Ekonomi Sirkular**. Ubah sampah botol plastik menjadi mata uang digital.</p>
         </div>
         <div class="slide">
             <img src="https://cdn-icons-png.flaticon.com/512/3135/3135768.png" class="slide-img">
             <h2 class="text-2xl font-extrabold text-slate-900 mb-4">Mudah & Cepat</h2>
-            <p class="text-slate-500 leading-relaxed mb-8">1. Cari Mesin RVM.<br>2. Scan QR Code.<br>3. Masukkan botol & terima Poin instan!</p>
+            <p class="text-slate-500 leading-relaxed">1. Cari Mesin RVM.<br>2. Scan QR Code.<br>3. Masukkan botol & terima Poin instan!</p>
         </div>
         <div class="slide">
             <img src="https://cdn-icons-png.flaticon.com/512/2917/2917995.png" class="slide-img">
             <h2 class="text-2xl font-extrabold text-slate-900 mb-4">Wawasan = Cuan</h2>
-            <p class="text-slate-500 leading-relaxed mb-8">Tingkatkan literasi lingkunganmu lewat fitur **Read to Earn**. Baca artikel dan dapatkan bonus Poin.</p>
+            <p class="text-slate-500 leading-relaxed">Tingkatkan literasi lingkunganmu lewat fitur **Read to Earn**. Baca artikel dan dapatkan bonus Poin.</p>
         </div>
-        <div class="absolute bottom-10 left-0 right-0 px-8">
-            <div class="flex justify-center gap-2 mb-8"><div class="dot active" id="dot-0"></div><div class="dot" id="dot-1"></div><div class="dot" id="dot-2"></div></div>
-            <div class="flex gap-4"><button onclick="endOnboarding()" class="flex-1 py-3.5 rounded-xl font-bold text-slate-400 hover:text-slate-600 transition">Lewati</button><button onclick="nextSlide()" id="btn-next-slide" class="flex-1 bg-slate-900 text-white py-3.5 rounded-xl font-bold shadow-lg hover:bg-slate-800 transition">Lanjut</button></div>
+
+        <div class="onboarding-footer">
+            <div class="flex justify-center gap-2 mb-8">
+                <div class="dot active" id="dot-0"></div>
+                <div class="dot" id="dot-1"></div>
+                <div class="dot" id="dot-2"></div>
+            </div>
+            <div class="flex gap-4">
+                <button onclick="endOnboarding()" class="flex-1 py-3.5 rounded-xl font-bold text-slate-400 hover:text-slate-600 transition">Lewati</button>
+                <button onclick="nextSlide()" id="btn-next-slide" class="flex-1 bg-slate-900 text-white py-3.5 rounded-xl font-bold shadow-lg hover:bg-slate-800 transition">Lanjut</button>
+            </div>
         </div>
     </div>
 
@@ -277,32 +255,37 @@
         </div>
     </div>
 
+    <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="closeSidebar()"></div>
+
     <div class="app-shell">
         
         <div class="sidebar" id="mainSidebar">
-            <div class="menu-toggle" onclick="toggleSidebar()">
-                <i class="fas fa-bars text-lg"></i>
-            </div>
-
-            <div class="sidebar-logo-container">
+            <div class="logo-area flex items-center gap-3 mb-6">
                 <div class="w-10 h-10 bg-green-500 rounded-xl flex items-center justify-center text-white text-xl shadow-lg shadow-green-200 flex-shrink-0"><i class="fas fa-leaf"></i></div>
-                <span class="logo-text">WasteUp</span>
+                <span class="text-xl font-extrabold text-slate-800 tracking-tight" style="color:var(--text-main)">WasteUp</span>
+                <button onclick="closeSidebar()" class="ml-auto text-slate-400 hover:text-red-500 lg:hidden"><i class="fas fa-times text-xl"></i></button>
             </div>
             
-            <button onclick="nav('home', this)" class="nav-btn active"><i class="fas fa-home"></i><span class="nav-text">Beranda</span></button>
-            <button onclick="nav('map', this)" class="nav-btn"><i class="fas fa-map-marked-alt"></i><span class="nav-text">Peta RVM</span></button>
-            <button onclick="nav('shop', this)" class="nav-btn"><i class="fas fa-store"></i><span class="nav-text">Tukar Poin</span></button>
-            <button onclick="nav('news', this)" class="nav-btn"><i class="far fa-newspaper"></i><span class="nav-text">Wawasan</span></button>
-            <button onclick="nav('settings', this)" class="nav-btn"><i class="fas fa-cog"></i><span class="nav-text">Setelan</span></button>
+            <button onclick="nav('home', this)" class="nav-btn active"><i class="fas fa-home"></i><span>Beranda</span></button>
+            <button onclick="nav('map', this)" class="nav-btn"><i class="fas fa-map-marked-alt"></i><span>Peta RVM</span></button>
+            <button onclick="nav('shop', this)" class="nav-btn"><i class="fas fa-store"></i><span>Tukar Poin</span></button>
+            <button onclick="nav('news', this)" class="nav-btn"><i class="far fa-newspaper"></i><span>Wawasan</span></button>
+            <button onclick="nav('settings', this)" class="nav-btn"><i class="fas fa-cog"></i><span>Setelan</span></button>
             
             <div class="flex-1"></div>
-            <button onclick="toggleCS()" class="nav-btn text-blue-500 bg-blue-50 hover:bg-blue-100"><i class="fas fa-headset"></i><span class="nav-text">Bantuan</span></button>
-            <button onclick="doLogout()" class="nav-btn text-red-500 hover:bg-red-50"><i class="fas fa-sign-out-alt"></i><span class="nav-text">Keluar</span></button>
+            <button onclick="toggleCS()" class="nav-btn text-blue-500 bg-blue-50 hover:bg-blue-100"><i class="fas fa-headset"></i><span>Bantuan</span></button>
+            <button onclick="doLogout()" class="nav-btn text-red-500 hover:bg-red-50"><i class="fas fa-sign-out-alt"></i><span>Keluar</span></button>
         </div>
 
         <div class="main-area">
             <header class="pt-8 pb-6 flex justify-between items-center sticky top-0 backdrop-blur-sm z-50">
-                <div class="flex items-center gap-3"><img id="user-avatar" src="" class="w-11 h-11 rounded-full border-2 border-white shadow-sm"><div><h2 class="font-bold text-base" id="user-name">Guest</h2><span id="level-badge" class="bg-slate-200 text-slate-600 text-[10px] px-2 py-0.5 rounded-full font-bold">Beginner</span></div></div>
+                <div class="flex items-center gap-4">
+                    <button onclick="openSidebar()" class="header-menu-btn"><i class="fas fa-bars text-xl text-slate-700"></i></button>
+                    <div class="flex items-center gap-3">
+                        <img id="user-avatar" src="" class="w-11 h-11 rounded-full border-2 border-white shadow-sm">
+                        <div><h2 class="font-bold text-base" id="user-name">Guest</h2><span id="level-badge" class="bg-slate-200 text-slate-600 text-[10px] px-2 py-0.5 rounded-full font-bold">Beginner</span></div>
+                    </div>
+                </div>
                 <div onclick="nav('profile', document.querySelectorAll('.nav-btn')[5])" class="modern-card px-4 py-2 border-slate-100 shadow-sm cursor-pointer active:scale-95 transition flex flex-col justify-center"><p class="text-[10px] font-bold uppercase" style="color:var(--text-sub)">Poin Anda</p><p class="text-lg font-extrabold text-green-600" id="display-balance">0</p></div>
             </header>
 
@@ -340,46 +323,20 @@
                 <div id="news-featured" class="mb-6"></div>
                 <h3 class="font-bold mb-3 text-sm">Artikel Terbaru</h3>
                 <div class="space-y-4" id="full-news-container"></div>
-
-                <div class="mt-8 border-t pt-6" style="border-color:var(--border-color)">
-                    <h3 class="font-bold text-lg mb-4 flex items-center gap-2"><i class="fas fa-comments text-green-600"></i> Ruang Diskusi</h3>
-                    <div id="discussion-list" class="space-y-4 mb-4"></div>
-                    <div class="flex gap-3 items-start">
-                        <img id="my-avatar-discuss" src="" class="w-10 h-10 rounded-full mt-1 border">
-                        <div class="flex-1">
-                            <textarea id="discuss-input" class="discussion-input w-full rounded-xl p-3 text-sm focus:outline-none focus:border-green-500 transition" rows="2" placeholder="Bagikan opinimu..."></textarea>
-                            <button onclick="postComment()" class="mt-2 bg-slate-900 text-white px-4 py-2 rounded-lg text-xs font-bold float-right hover:bg-slate-800 transition">Kirim</button>
-                        </div>
-                    </div>
-                </div>
+                <div class="mt-8 border-t pt-6" style="border-color:var(--border-color)"><h3 class="font-bold text-lg mb-4 flex items-center gap-2"><i class="fas fa-comments text-green-600"></i> Ruang Diskusi</h3><div id="discussion-list" class="space-y-4 mb-4"></div><div class="flex gap-3 items-start"><img id="my-avatar-discuss" src="" class="w-10 h-10 rounded-full mt-1 border"><div class="flex-1"><textarea id="discuss-input" class="discussion-input w-full rounded-xl p-3 text-sm focus:outline-none focus:border-green-500 transition" rows="2" placeholder="Bagikan opinimu..."></textarea><button onclick="postComment()" class="mt-2 bg-slate-900 text-white px-4 py-2 rounded-lg text-xs font-bold float-right hover:bg-slate-800 transition">Kirim</button></div></div></div>
             </div>
 
             <div id="page-settings" class="hide pb-24 fade-in">
                 <h2 class="font-bold text-2xl mb-6">Pengaturan</h2>
                 <div class="modern-card mb-6">
                     <h3 class="font-bold text-sm mb-4 opacity-70 uppercase tracking-wider">Tampilan</h3>
-                    <div class="setting-item">
-                        <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600"><i class="fas fa-moon"></i></div><span class="text-sm font-bold">Mode Gelap</span></div>
-                        <div class="relative inline-block w-12 mr-2 align-middle select-none transition duration-200 ease-in"><input type="checkbox" name="toggle" id="darkModeToggle" class="toggle-checkbox" onclick="toggleDarkMode()"><label for="darkModeToggle" class="toggle-label"></label></div>
-                    </div>
-                    <div class="setting-item">
-                        <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600"><i class="fas fa-font"></i></div><span class="text-sm font-bold">Ukuran Huruf</span></div>
-                        <div class="flex gap-2">
-                            <button onclick="setFontSize('sm')" class="font-btn w-8 h-8 rounded-lg text-xs font-bold transition hover:bg-green-500 hover:text-white">A-</button>
-                            <button onclick="setFontSize('md')" class="font-btn w-8 h-8 rounded-lg text-sm font-bold transition hover:bg-green-500 hover:text-white">A</button>
-                            <button onclick="setFontSize('lg')" class="font-btn w-8 h-8 rounded-lg text-lg font-bold transition hover:bg-green-500 hover:text-white">A+</button>
-                        </div>
-                    </div>
+                    <div class="setting-item"><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600"><i class="fas fa-moon"></i></div><span class="text-sm font-bold">Mode Gelap</span></div><div class="relative inline-block w-12 mr-2 align-middle select-none transition duration-200 ease-in"><input type="checkbox" name="toggle" id="darkModeToggle" class="toggle-checkbox" onclick="toggleDarkMode()"><label for="darkModeToggle" class="toggle-label"></label></div></div>
+                    <div class="setting-item"><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600"><i class="fas fa-font"></i></div><span class="text-sm font-bold">Ukuran Huruf</span></div><div class="flex gap-2"><button onclick="setFontSize('sm')" class="font-btn w-8 h-8 rounded-lg text-xs font-bold transition hover:bg-green-500 hover:text-white">A-</button><button onclick="setFontSize('md')" class="font-btn w-8 h-8 rounded-lg text-sm font-bold transition hover:bg-green-500 hover:text-white">A</button><button onclick="setFontSize('lg')" class="font-btn w-8 h-8 rounded-lg text-lg font-bold transition hover:bg-green-500 hover:text-white">A+</button></div></div>
                 </div>
-                
                 <div class="modern-card">
                     <h3 class="font-bold text-sm mb-4 opacity-70 uppercase tracking-wider">Tentang</h3>
-                    <div class="flex items-center gap-4 mb-4">
-                        <div class="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center text-2xl">👨‍💻</div>
-                        <div><p class="font-bold text-sm" style="color:var(--text-main)">Nicholas</p><p class="text-xs opacity-60">Pembuat / Developer</p></div>
-                        <a href="https://www.instagram.com/nicholss._xy?utm_source=qr&igsh=MWhzbjlqaThuaDNmcQ==" target="_blank" class="ml-auto bg-pink-500 text-white w-8 h-8 rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition"><i class="fab fa-instagram"></i></a>
-                    </div>
-                    <div class="text-center border-t border-slate-100 pt-4"><p class="text-[10px] opacity-50">Waste Up v59.0</p><p class="text-[10px] opacity-40">© 2026 All Rights Reserved</p></div>
+                    <div class="flex items-center gap-4 mb-4"><div class="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center text-2xl">👨‍💻</div><div><p class="font-bold text-sm" style="color:var(--text-main)">Nicholas</p><p class="text-xs opacity-60">Pembuat / Developer</p></div><a href="https://www.instagram.com/nicholss._xy?utm_source=qr&igsh=MWhzbjlqaThuaDNmcQ==" target="_blank" class="ml-auto bg-pink-500 text-white w-8 h-8 rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition"><i class="fab fa-instagram"></i></a></div>
+                    <div class="text-center border-t border-slate-100 pt-4"><p class="text-[10px] opacity-50">Waste Up v61.0</p><p class="text-[10px] opacity-40">© 2026 All Rights Reserved</p></div>
                 </div>
             </div>
 
@@ -390,16 +347,18 @@
     <div id="cs-modal" class="fixed bottom-6 right-6 w-80 bg-white rounded-2xl shadow-2xl border border-slate-100 z-[100] hide flex flex-col overflow-hidden h-[500px]"><div class="bg-slate-900 text-white p-4 flex justify-between items-center shadow-md"><div class="flex items-center gap-3"><div class="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center text-sm shadow-inner relative"><i class="fas fa-robot"></i><div class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-300 border-2 border-slate-900 rounded-full"></div></div><div><h3 class="font-bold text-sm" id="cs-name">AI Support</h3><p class="text-[10px] text-green-400 font-mono" id="cs-status">● ONLINE</p></div></div><button onclick="toggleCS()" class="text-slate-400 hover:text-white transition"><i class="fas fa-times"></i></button></div><div class="p-3 bg-slate-50 border-b border-slate-100 overflow-x-auto whitespace-nowrap no-scrollbar flex gap-2"><button onclick="sendQuickMsg('Cara dapat poin?')" class="faq-chip">💰 Dapat Poin</button><button onclick="sendQuickMsg('Dimana lokasi mesin?')" class="faq-chip">📍 Lokasi</button><button onclick="sendQuickMsg('Cara Logout')" class="faq-chip">🚪 Logout</button></div><div id="chat-box" class="flex-1 p-4 overflow-y-auto flex flex-col bg-white gap-2"><div class="chat-bot">Halo! 👋 Saya AI Waste Up. Silakan tanya apa saja!</div></div><div id="typing-indicator" class="chat-typing px-4" style="display:none">AI sedang mengetik...</div><div class="p-3 bg-white border-t border-slate-100 flex gap-2"><input id="chat-input" type="text" class="flex-1 bg-slate-50 text-slate-800 rounded-xl px-4 py-2 text-sm outline-none border border-slate-200 focus:border-green-500 transition" placeholder="Tulis pesan..." onkeypress="if(event.key==='Enter') sendChat()"><button onclick="sendChat()" class="bg-slate-900 text-white w-10 rounded-xl hover:bg-slate-800 active:scale-90 transition shadow-lg"><i class="fas fa-paper-plane text-xs"></i></button></div></div>
 
     <script>
-        // --- INIT APP ---
-        function initApp() {
-            loadSettings();
+        // --- SIDEBAR LOGIC ---
+        function openSidebar() {
+            document.getElementById('mainSidebar').classList.add('active');
+            document.getElementById('sidebar-backdrop').classList.add('active');
+        }
+        function closeSidebar() {
+            document.getElementById('mainSidebar').classList.remove('active');
+            document.getElementById('sidebar-backdrop').classList.remove('active');
         }
 
-        // --- SIDEBAR TOGGLE ---
-        function toggleSidebar() {
-            const sidebar = document.getElementById('mainSidebar');
-            sidebar.classList.toggle('expanded');
-        }
+        // --- INIT APP ---
+        function initApp() { loadSettings(); }
 
         // --- DATA ---
         let appData = { balance: 25000, xp: 0, level: 'Beginner', kg: 12.5, history: [{ title: "Bonus Login", amount: 25000, type: "in", date: "Baru saja", icon: "gift", color: "emerald" }] };
@@ -573,6 +532,7 @@
         async function startNFC() { Swal.fire({title:'Tempel NFC', html:'<div class="animate-pulse text-5xl text-blue-500 mb-4"><i class="fas fa-wifi"></i></div><p class="text-sm">Menunggu tag... (5s)</p>', showConfirmButton:false}); if('NDEFReader' in window){ try{const n=new NDEFReader(); await n.scan(); setTimeout(()=>{Swal.close();Swal.fire({icon:'error',title:'Gagal',text:'Waktu habis.'});},5000); n.onreading=()=>{Swal.close(); processTransaction();}; }catch(e){Swal.fire({icon:'error',text:e});}}else{setTimeout(()=>{Swal.close();Swal.fire({icon:'error',title:'Gagal',text:'Sensor tidak ditemukan.', confirmButtonColor:'#ef4444'});},2000);} }
 
         function nav(id, btn) {
+            closeSidebar(); // Auto close on mobile click
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
             if (btn) btn.classList.add('active');
             ['home', 'map', 'shop', 'news', 'settings', 'profile'].forEach(p => { document.getElementById('page-' + p).classList.add('hide'); });
@@ -585,7 +545,24 @@
             if(mapInstance) { mapInstance.invalidateSize(); return; }
             mapInstance = L.map('map').setView([-7.2575, 112.7521], 13); 
             L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png').addTo(mapInstance); 
-            [{n:"TP 3",lat:-7.2627,lng:112.7391},{n:"Taman Bungkul",lat:-7.2911,lng:112.7402}].forEach(l=>{ const icon = L.divIcon({ className: 'custom-marker-icon', html: '<i class="fas fa-recycle"></i>', iconSize: [40, 40] }); L.marker([l.lat,l.lng], {icon: icon}).addTo(mapInstance).bindPopup(`<b>${l.n}</b><br><span class="text-green-600 font-bold">● Online</span>`); }); 
+            
+            // ROUTE FUNCTION
+            window.getDirections = (lat, lng) => {
+                window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`, '_blank');
+            };
+
+            [{n:"TP 3",lat:-7.2627,lng:112.7391},{n:"Taman Bungkul",lat:-7.2911,lng:112.7402}].forEach(l=>{ 
+                const icon = L.divIcon({ className: 'custom-marker-icon', html: '<i class="fas fa-recycle"></i>', iconSize: [40, 40] }); 
+                const popupContent = `
+                    <div class="text-center p-2">
+                        <b class="text-sm block mb-1">${l.n}</b>
+                        <span class="text-green-600 font-bold text-xs">● Online</span>
+                        <button onclick="getDirections(${l.lat}, ${l.lng})" class="mt-2 w-full bg-blue-500 text-white text-xs py-1.5 px-3 rounded-lg font-bold shadow hover:bg-blue-600 transition">
+                            Ambil Rute 🚀
+                        </button>
+                    </div>`;
+                L.marker([l.lat,l.lng], {icon: icon}).addTo(mapInstance).bindPopup(popupContent); 
+            }); 
         }
         function locateUser() { 
             if(!mapInstance) return; mapInstance.locate({setView:true, maxZoom:16}); 
