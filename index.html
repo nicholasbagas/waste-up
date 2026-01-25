@@ -53,10 +53,10 @@
         }
 
         /* LAYOUT */
-        .app-shell { display: flex; height: 100vh; max-width: 1024px; margin: 0 auto; background: var(--bg-body); position: relative; }
+        .app-shell { display: flex; height: 100vh; width: 100%; position: relative; }
         .main-area { flex: 1; position: relative; overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth; padding: 0 24px; padding-bottom: 120px; }
         
-        /* SIDEBAR */
+        /* SIDEBAR (OFF-CANVAS) */
         .sidebar { 
             position: fixed; top: 0; left: -280px; width: 260px; height: 100vh;
             background: var(--sidebar-bg); border-right: 1px solid var(--border-color); 
@@ -69,8 +69,10 @@
         .sidebar-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 4999; opacity: 0; pointer-events: none; transition: 0.3s; backdrop-filter: blur(2px); }
         .sidebar-backdrop.active { opacity: 1; pointer-events: auto; }
 
+        /* MENU BUTTON */
         .header-menu-btn { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); cursor: pointer; transition: 0.2s; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
         
+        /* NAV ITEMS */
         .nav-btn { width: 100%; padding: 12px 16px; border-radius: 14px; color: #94a3b8; display: flex; align-items: center; gap: 16px; margin-bottom: 8px; transition: all 0.2s; cursor: pointer; font-weight: 600; font-size: 0.95rem; }
         .nav-btn:hover { background: var(--bg-body); color: var(--text-sub); }
         .nav-btn.active { background: linear-gradient(135deg, #10b981, #059669); color: white; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); }
@@ -121,48 +123,10 @@
         .toggle-label:after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; background: #fff; border-radius: 90px; transition: 0.3s; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
         .toggle-checkbox:checked + .toggle-label:after { left: calc(100% - 3px); transform: translateX(-100%); }
 
-        /* ONBOARDING FIX (NO OVERLAP) */
-        #onboarding { 
-            position: fixed; inset: 0; background: white; 
-            display: flex; flex-direction: column; 
-            transition: opacity 0.5s ease; 
-        }
-        .slide { 
-            display: none; 
-            flex: 1; 
-            flex-direction: column; 
-            align-items: center; 
-            justify-content: center; 
-            padding: 40px; 
-            padding-bottom: 150px; /* FIXED: Ruang untuk tombol bawah */
-            text-align: center; 
-            animation: fadeInSlide 0.5s ease;
-            height: 100%;
-        }
-        .slide.active { display: flex; }
-        .slide-img { 
-            width: 100%; 
-            max-width: 250px; 
-            max-height: 250px; /* Limit height */
-            object-fit: contain; 
-            margin-bottom: 30px; 
-        }
-        /* Footer Onboarding (Agar tombol tidak melayang sembarangan) */
-        .onboarding-footer {
-            position: absolute; bottom: 0; left: 0; right: 0;
-            padding: 20px 32px 40px 32px;
-            background: linear-gradient(to top, white 80%, transparent);
-            z-index: 50;
-        }
-
-        .dot { width: 8px; height: 8px; background: #e2e8f0; border-radius: 50%; transition: 0.3s; }
-        .dot.active { width: 24px; background: #10b981; border-radius: 10px; }
-        @keyframes fadeInSlide { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-
-        /* SCANNER FIX */
+        /* SCANNER UI FIX */
         .scanner-modal { position: fixed; inset: 0; background: black; display: flex; flex-direction: column; z-index: 8000; }
         #reader { width: 100%; height: 100%; object-fit: cover; background: black; }
-        .scan-box { width: 260px; height: 260px; border: 4px solid #10b981; border-radius: 30px; position: relative; }
+        .scan-box { width: 260px; height: 260px; border: 4px solid #10b981; border-radius: 30px; position: relative; box-shadow: 0 0 0 100vmax rgba(0,0,0,0.5); }
         .scan-line { position: absolute; width: 100%; height: 3px; background: #34d399; animation: scan 2s infinite ease-in-out; }
         @keyframes scan { 0% { top: 0; opacity: 0; } 50% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
 
@@ -180,29 +144,21 @@
         <div class="slide active">
             <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" class="slide-img">
             <h2 class="text-2xl font-extrabold text-slate-900 mb-4">Revolusi Daur Ulang</h2>
-            <p class="text-slate-500 leading-relaxed">WasteUp mengintegrasikan **IoT** dan **Ekonomi Sirkular**. Ubah sampah botol plastik menjadi mata uang digital.</p>
+            <p class="text-slate-500 leading-relaxed mb-8">WasteUp mengintegrasikan **IoT** dan **Ekonomi Sirkular**. Ubah sampah botol plastik menjadi mata uang digital.</p>
         </div>
         <div class="slide">
             <img src="https://cdn-icons-png.flaticon.com/512/3135/3135768.png" class="slide-img">
             <h2 class="text-2xl font-extrabold text-slate-900 mb-4">Mudah & Cepat</h2>
-            <p class="text-slate-500 leading-relaxed">1. Cari Mesin RVM.<br>2. Scan QR Code.<br>3. Masukkan botol & terima Poin instan!</p>
+            <p class="text-slate-500 leading-relaxed mb-8">1. Cari Mesin RVM.<br>2. Scan QR Code.<br>3. Masukkan botol & terima Poin instan!</p>
         </div>
         <div class="slide">
             <img src="https://cdn-icons-png.flaticon.com/512/2917/2917995.png" class="slide-img">
             <h2 class="text-2xl font-extrabold text-slate-900 mb-4">Wawasan = Cuan</h2>
-            <p class="text-slate-500 leading-relaxed">Tingkatkan literasi lingkunganmu lewat fitur **Read to Earn**. Baca artikel dan dapatkan bonus Poin.</p>
+            <p class="text-slate-500 leading-relaxed mb-8">Tingkatkan literasi lingkunganmu lewat fitur **Read to Earn**. Baca artikel dan dapatkan bonus Poin.</p>
         </div>
-
-        <div class="onboarding-footer">
-            <div class="flex justify-center gap-2 mb-8">
-                <div class="dot active" id="dot-0"></div>
-                <div class="dot" id="dot-1"></div>
-                <div class="dot" id="dot-2"></div>
-            </div>
-            <div class="flex gap-4">
-                <button onclick="endOnboarding()" class="flex-1 py-3.5 rounded-xl font-bold text-slate-400 hover:text-slate-600 transition">Lewati</button>
-                <button onclick="nextSlide()" id="btn-next-slide" class="flex-1 bg-slate-900 text-white py-3.5 rounded-xl font-bold shadow-lg hover:bg-slate-800 transition">Lanjut</button>
-            </div>
+        <div class="absolute bottom-10 left-0 right-0 px-8">
+            <div class="flex justify-center gap-2 mb-8"><div class="dot active" id="dot-0"></div><div class="dot" id="dot-1"></div><div class="dot" id="dot-2"></div></div>
+            <div class="flex gap-4"><button onclick="endOnboarding()" class="flex-1 py-3.5 rounded-xl font-bold text-slate-400 hover:text-slate-600 transition">Lewati</button><button onclick="nextSlide()" id="btn-next-slide" class="flex-1 bg-slate-900 text-white py-3.5 rounded-xl font-bold shadow-lg hover:bg-slate-800 transition">Lanjut</button></div>
         </div>
     </div>
 
@@ -362,7 +318,7 @@
 
         // --- DATA ---
         let appData = { balance: 25000, xp: 0, level: 'Beginner', kg: 12.5, history: [{ title: "Bonus Login", amount: 25000, type: "in", date: "Baru saja", icon: "gift", color: "emerald" }] };
-        let currentUser = { name: "Guest" }; let usedTokens = []; let mapLoaded = false; let mapInstance; let userMarker; let html5QrCode; let currentActiveNews = null; let readNewsIds = [];
+        let currentUser = { name: "Guest" }; let usedTokens = []; let mapLoaded = false; let mapInstance; let userMarker; let html5QrCode; let isScanning = false; let currentActiveNews = null; let readNewsIds = [];
 
         let discussionData = [{ name: "Siti Aminah", text: "Setuju banget! Sampah plastik emang masalah serius.", time: "2m ago", role: "Warga" }, { name: "Budi Santoso", text: "Mesin RVM di Taman Bungkul sering penuh nih, tolong ditambah.", time: "1h ago", role: "Member" }];
         const newsDatabase = [
@@ -460,36 +416,10 @@
             if(document.getElementById('news-featured') && filtered.length > 0) {
                 const feat = filtered[0];
                 document.getElementById('news-featured').innerHTML = `<div onclick="openNews(${feat.id})" class="news-headline" style="background-image: url('${feat.img}'); background-size: cover;"><div class="news-headline-content"><span class="bg-green-500 text-white px-2 py-1 rounded text-[10px] font-bold uppercase mb-2 inline-block">Headline</span><h2 class="text-xl font-bold leading-tight">${feat.title}</h2></div></div>`;
-                
-                // FIX: CARD LAYOUT (NOT CUT OFF)
-                document.getElementById('full-news-container').innerHTML = filtered.slice(1).map(n => `
-                    <div onclick="openNews(${n.id})" class="modern-card p-0 overflow-hidden cursor-pointer hover:shadow-md transition">
-                        <div class="h-40 bg-gray-100 bg-cover bg-center relative" style="background-image: url('${n.img}')">
-                            <span class="absolute top-2 left-2 bg-white/90 backdrop-blur px-2 py-1 rounded-lg text-[10px] font-bold text-slate-800 shadow-sm">${n.loc}</span>
-                        </div>
-                        <div class="p-4">
-                            <div class="flex justify-between mb-2">
-                                <span class="news-tag tag-${n.category}">${n.category}</span>
-                                <span class="text-[10px] opacity-60 font-bold">${n.time}</span>
-                            </div>
-                            <h4 class="font-bold text-sm leading-snug line-clamp-2">${n.title}</h4>
-                        </div>
-                    </div>
-                `).join('');
+                document.getElementById('full-news-container').innerHTML = filtered.slice(1).map(n => `<div onclick="openNews(${n.id})" class="modern-card p-0 overflow-hidden cursor-pointer hover:shadow-md transition"><div class="h-40 bg-gray-100 bg-cover bg-center relative" style="background-image: url('${n.img}')"><span class="absolute top-2 left-2 bg-white/90 backdrop-blur px-2 py-1 rounded-lg text-[10px] font-bold text-slate-800 shadow-sm">${n.loc}</span></div><div class="p-4"><div class="flex justify-between mb-2"><span class="news-tag tag-${n.category}">${n.category}</span><span class="text-[10px] opacity-60 font-bold">${n.time}</span></div><h4 class="font-bold text-sm leading-snug line-clamp-2">${n.title}</h4></div></div>`).join('');
             }
             if(document.getElementById('home-news-container')) {
-                // FIXED: Aspect Ratio for Home Carousel
-                document.getElementById('home-news-container').innerHTML = newsDatabase.map(n => `
-                    <div onclick="openNews(${n.id})" class="min-w-[200px] modern-card p-0 overflow-hidden cursor-pointer hover:shadow-md transition" style="aspect-ratio: 4/3;">
-                        <div class="h-32 bg-gray-100 bg-cover bg-center relative" style="background-image: url('${n.img}')">
-                            <span class="absolute top-2 left-2 bg-white/90 backdrop-blur px-2 py-1 rounded-lg text-[10px] font-bold text-slate-800 shadow-sm">${n.loc}</span>
-                        </div>
-                        <div class="p-3">
-                            <span class="news-tag tag-${n.category} mb-2 inline-block">${n.category}</span>
-                            <h4 class="font-bold text-xs leading-snug line-clamp-2">${n.title}</h4>
-                        </div>
-                    </div>
-                `).join('');
+                document.getElementById('home-news-container').innerHTML = newsDatabase.map(n => `<div onclick="openNews(${n.id})" class="min-w-[200px] modern-card p-0 overflow-hidden cursor-pointer hover:shadow-md transition" style="aspect-ratio: 4/3;"><div class="h-32 bg-gray-100 bg-cover bg-center relative" style="background-image: url('${n.img}')"><span class="absolute top-2 left-2 bg-white/90 backdrop-blur px-2 py-1 rounded-lg text-[10px] font-bold text-slate-800 shadow-sm">${n.loc}</span></div><div class="p-3"><span class="news-tag tag-${n.category} mb-2 inline-block">${n.category}</span><h4 class="font-bold text-xs leading-snug line-clamp-2">${n.title}</h4></div></div>`).join('');
             }
         }
 
@@ -527,12 +457,48 @@
         function shareCurrentNews() { Swal.fire('Link Disalin', '', 'success'); }
         
         function processTransaction() { Swal.fire({title:'Berhasil!', text:'+3000 Poin & +2500 XP', icon:'success', confirmButtonColor:'#10b981'}).then(()=>{ appData.balance+=3000; appData.xp+=2500; appData.kg+=1.5; addTransaction("Setor Sampah", 3000, "in", "recycle", "emerald"); }); }
-        function startScan() { document.getElementById('scanner-ui').classList.remove('hide'); html5QrCode = new Html5Qrcode("reader"); html5QrCode.start({facingMode:"environment"}, {fps:10, qrbox:250}, (t)=>{html5QrCode.stop().then(()=>{document.getElementById('scanner-ui').classList.add('hide'); if(t.startsWith("WASTEUP")) processTransaction(); });}, ()=>{}).catch(()=>{alert("Gunakan HTTPS!"); document.getElementById('scanner-ui').classList.add('hide');}); }
-        function stopScan() { document.getElementById('scanner-ui').classList.add('hide'); if(html5QrCode) html5QrCode.stop().then(()=>{html5QrCode.clear();}); }
+        
+        // --- SCANNER FIX (HTTPS) ---
+        function startScan() { 
+            // Cek Protocol
+            if (location.protocol !== 'https:' && location.hostname !== 'localhost') {
+                Swal.fire('Error', 'Fitur kamera membutuhkan HTTPS!', 'error');
+                return;
+            }
+
+            document.getElementById('scanner-ui').classList.remove('hide'); 
+            html5QrCode = new Html5Qrcode("reader"); 
+            const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+            
+            html5QrCode.start({ facingMode: "environment" }, config, 
+                (decodedText) => {
+                    stopScan();
+                    if(decodedText.startsWith("WASTEUP")) processTransaction();
+                    else Swal.fire('QR Tidak Valid', 'Gunakan QR mesin WasteUp', 'warning');
+                },
+                (errorMessage) => { }
+            ).then(() => {
+                isScanning = true;
+            }).catch((err) => {
+                document.getElementById('scanner-ui').classList.add('hide');
+                Swal.fire('Gagal', 'Izin kamera ditolak.', 'error');
+            });
+        }
+
+        function stopScan() { 
+            document.getElementById('scanner-ui').classList.add('hide'); 
+            if (html5QrCode && isScanning) {
+                html5QrCode.stop().then(() => {
+                    html5QrCode.clear();
+                    isScanning = false;
+                }).catch(err => console.log("Stop error:", err));
+            }
+        }
+
         async function startNFC() { Swal.fire({title:'Tempel NFC', html:'<div class="animate-pulse text-5xl text-blue-500 mb-4"><i class="fas fa-wifi"></i></div><p class="text-sm">Menunggu tag... (5s)</p>', showConfirmButton:false}); if('NDEFReader' in window){ try{const n=new NDEFReader(); await n.scan(); setTimeout(()=>{Swal.close();Swal.fire({icon:'error',title:'Gagal',text:'Waktu habis.'});},5000); n.onreading=()=>{Swal.close(); processTransaction();}; }catch(e){Swal.fire({icon:'error',text:e});}}else{setTimeout(()=>{Swal.close();Swal.fire({icon:'error',title:'Gagal',text:'Sensor tidak ditemukan.', confirmButtonColor:'#ef4444'});},2000);} }
 
         function nav(id, btn) {
-            closeSidebar(); // Auto close on mobile click
+            closeSidebar(); 
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
             if (btn) btn.classList.add('active');
             ['home', 'map', 'shop', 'news', 'settings', 'profile'].forEach(p => { document.getElementById('page-' + p).classList.add('hide'); });
