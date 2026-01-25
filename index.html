@@ -56,7 +56,7 @@
         .app-shell { display: flex; height: 100vh; width: 100%; position: relative; }
         .main-area { flex: 1; position: relative; overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth; padding: 0 24px; padding-bottom: 120px; }
         
-        /* SIDEBAR */
+        /* SIDEBAR (OFF-CANVAS) */
         .sidebar { 
             position: fixed; top: 0; left: -280px; width: 260px; height: 100vh;
             background: var(--sidebar-bg); border-right: 1px solid var(--border-color); 
@@ -98,15 +98,21 @@
         .news-tag { padding: 4px 10px; border-radius: 20px; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
         .tag-Inovasi { background: #dbeafe; color: #1e40af; } .tag-Edukasi { background: #fef9c3; color: #854d0e; } .tag-Global { background: #fee2e2; color: #991b1b; } .tag-Tips { background: #dcfce7; color: #166534; }
 
-        /* CHAT & TOGGLE */
+        /* DISCUSSION & CHAT */
         .discussion-bubble { background-color: var(--chat-bubble); border-radius: 0 16px 16px 16px; padding: 12px; font-size: 0.9rem; border: 1px solid var(--border-color); }
         .discussion-input { background: var(--input-bg); color: var(--text-main); border: 1px solid var(--border-color); }
         .chat-user { background: #10b981; color: white; align-self: flex-end; border-radius: 18px 18px 4px 18px; padding: 10px 16px; margin-bottom: 6px; font-size: 0.9rem; max-width: 85%; }
         .chat-bot { background: var(--bg-card); color: var(--text-main); align-self: flex-start; border-radius: 18px 18px 18px 4px; padding: 10px 16px; margin-bottom: 6px; font-size: 0.9rem; max-width: 85%; border: 1px solid var(--border-color); }
         .faq-chip { background: #ffffff; border: 1px solid #e2e8f0; color: #334155 !important; padding: 8px 16px; border-radius: 20px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: 0.2s; }
         .faq-chip:hover { border-color: #10b981; color: #10b981 !important; background: #f0fdf4; }
+        
+        /* UTILS */
         .font-btn { background-color: var(--btn-bg); color: var(--btn-text) !important; border: 1px solid var(--border-color); transition: all 0.2s; }
         .btn-nav-circle { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); }
+        .hide { display: none !important; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .fade-in { animation: fadeIn 0.6s ease-out forwards; opacity: 0; transform: translateY(10px); }
+        @keyframes fadeIn { to { opacity: 1; transform: translateY(0); } }
         
         .toggle-checkbox:checked { right: 0; border-color: #10b981; }
         .toggle-checkbox:checked + .toggle-label { background-color: #10b981; }
@@ -115,57 +121,55 @@
         .toggle-label:after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; background: #fff; border-radius: 90px; transition: 0.3s; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
         .toggle-checkbox:checked + .toggle-label:after { left: calc(100% - 3px); transform: translateX(-100%); }
 
-        .hide { display: none !important; }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .fade-in { animation: fadeIn 0.6s ease-out forwards; opacity: 0; transform: translateY(10px); }
-        @keyframes fadeIn { to { opacity: 1; transform: translateY(0); } }
-
-        /* --- SCANNER UI (PRO VERSION) --- */
-        .scanner-modal { 
-            position: fixed; inset: 0; background: #000; z-index: 9999; 
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+        /* ONBOARDING (RESPONSIVE FIX) */
+        #onboarding { 
+            position: fixed; inset: 0; background: white; 
+            display: flex; flex-direction: column; 
+            transition: opacity 0.5s ease; 
         }
-        .scanner-modal.active { opacity: 1; pointer-events: auto; }
-        
-        #reader { width: 100%; height: 100%; object-fit: cover; }
-        #reader video { object-fit: cover; width: 100%; height: 100%; } /* Force video fill */
-        
-        .scan-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
-        
-        /* The Scanning Box with Dark Outside Area */
-        .scan-frame {
-            width: 280px; height: 280px; position: relative;
-            box-shadow: 0 0 0 100vmax rgba(0,0,0,0.6); /* DARK OVERLAY MAGIC */
-            border-radius: 30px;
+        .slide { 
+            display: none; 
+            flex: 1; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            padding: 32px; 
+            padding-bottom: 120px; /* Extra space for footer */
+            text-align: center; 
+            animation: fadeInSlide 0.5s ease;
+            height: 100%;
+            overflow-y: auto; /* Allow scroll on short screens */
         }
+        .slide.active { display: flex; }
         
-        /* Green Corners */
-        .scan-corner { position: absolute; width: 40px; height: 40px; border-color: #10b981; border-style: solid; border-radius: 4px; }
-        .tl { top: 0; left: 0; border-width: 4px 0 0 4px; border-top-left-radius: 20px; }
-        .tr { top: 0; right: 0; border-width: 4px 4px 0 0; border-top-right-radius: 20px; }
-        .bl { bottom: 0; left: 0; border-width: 0 0 4px 4px; border-bottom-left-radius: 20px; }
-        .br { bottom: 0; right: 0; border-width: 0 4px 4px 0; border-bottom-right-radius: 20px; }
-        
-        /* Text & Close Button */
-        .scan-text-container { position: absolute; top: 10%; width: 100%; text-align: center; z-index: 10; pointer-events: none; }
-        .scan-badge { background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); color: white; padding: 8px 16px; border-radius: 50px; font-size: 0.9rem; font-weight: 600; display: inline-block; border: 1px solid rgba(255,255,255,0.2); }
-        
-        .scan-close-btn { 
-            position: absolute; bottom: 8%; width: 60px; height: 60px; 
-            background: white; border-radius: 50%; 
-            display: flex; align-items: center; justify-content: center; 
-            color: #ef4444; font-size: 1.5rem; 
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3); 
-            cursor: pointer; pointer-events: auto; transition: 0.2s;
-            z-index: 20;
+        /* IMAGE RESPONSIVE */
+        .slide-img { 
+            width: 100%; 
+            max-width: 280px; /* Maximum width on tablet/pc */
+            height: auto;
+            max-height: 35vh; /* Maximum 35% of screen height */
+            object-fit: contain; 
+            margin-bottom: 24px; 
         }
-        .scan-close-btn:active { transform: scale(0.9); }
 
-        .scan-line { position: absolute; width: 100%; height: 3px; background: #34d399; animation: scan 2s infinite ease-in-out; top: 0; opacity: 0.6; box-shadow: 0 0 15px #34d399; }
-        @keyframes scan { 0% { top: 10%; opacity: 0; } 50% { opacity: 1; } 100% { top: 90%; opacity: 0; } }
+        .onboarding-footer {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            padding: 20px 32px 40px 32px;
+            background: linear-gradient(to top, white 85%, transparent);
+            z-index: 50;
+        }
 
-        /* MAP */
+        .dot { width: 8px; height: 8px; background: #e2e8f0; border-radius: 50%; transition: 0.3s; }
+        .dot.active { width: 24px; background: #10b981; border-radius: 10px; }
+        @keyframes fadeInSlide { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* SCANNER & MAP */
+        .scanner-modal { position: fixed; inset: 0; background: black; display: flex; flex-direction: column; z-index: 8000; }
+        #reader { width: 100%; height: 100%; object-fit: cover; background: black; }
+        .scan-box { width: 260px; height: 260px; border: 4px solid #10b981; border-radius: 30px; position: relative; box-shadow: 0 0 0 100vmax rgba(0,0,0,0.5); }
+        .scan-line { position: absolute; width: 100%; height: 3px; background: #34d399; animation: scan 2s infinite ease-in-out; }
+        @keyframes scan { 0% { top: 0; opacity: 0; } 50% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+
         #map { height: 100%; width: 100%; z-index: 1; border-radius: 20px; }
         .gps-btn { position: absolute; bottom: 20px; right: 20px; z-index: 400; width: 50px; height: 50px; background: var(--bg-card); border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2); color: var(--text-main); font-size: 1.2rem; cursor: pointer; }
         .custom-marker-icon { background-color: white; border-radius: 50%; border: 2px solid #10b981; display: flex; align-items: center; justify-content: center; color: #10b981; font-size: 1.2rem; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
@@ -178,22 +182,30 @@
     <div id="onboarding">
         <div class="slide active">
             <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" class="slide-img">
-            <h2 class="text-2xl font-extrabold text-slate-900 mb-4">Revolusi Daur Ulang</h2>
-            <p class="text-slate-500 leading-relaxed mb-8">WasteUp mengintegrasikan **IoT** dan **Ekonomi Sirkular**. Ubah sampah botol plastik menjadi mata uang digital.</p>
+            <h2 class="text-2xl font-extrabold text-slate-900 mb-3">Revolusi Daur Ulang</h2>
+            <p class="text-slate-500 leading-relaxed text-sm px-4">WasteUp mengintegrasikan **IoT** dan **Ekonomi Sirkular**. Ubah sampah botol plastik menjadi mata uang digital yang bernilai.</p>
         </div>
         <div class="slide">
             <img src="https://cdn-icons-png.flaticon.com/512/3135/3135768.png" class="slide-img">
-            <h2 class="text-2xl font-extrabold text-slate-900 mb-4">Mudah & Cepat</h2>
-            <p class="text-slate-500 leading-relaxed mb-8">1. Cari Mesin RVM.<br>2. Scan QR Code.<br>3. Masukkan botol & terima Poin instan!</p>
+            <h2 class="text-2xl font-extrabold text-slate-900 mb-3">Mudah & Cepat</h2>
+            <p class="text-slate-500 leading-relaxed text-sm px-4">1. Cari Mesin RVM terdekat.<br>2. Scan QR Code lewat aplikasi.<br>3. Masukkan botol & terima Poin instan!</p>
         </div>
         <div class="slide">
             <img src="https://cdn-icons-png.flaticon.com/512/2917/2917995.png" class="slide-img">
-            <h2 class="text-2xl font-extrabold text-slate-900 mb-4">Wawasan = Cuan</h2>
-            <p class="text-slate-500 leading-relaxed mb-8">Tingkatkan literasi lingkunganmu lewat fitur **Read to Earn**. Baca artikel dan dapatkan bonus Poin.</p>
+            <h2 class="text-2xl font-extrabold text-slate-900 mb-3">Wawasan = Cuan</h2>
+            <p class="text-slate-500 leading-relaxed text-sm px-4">Tingkatkan literasi lingkunganmu lewat fitur **Read to Earn**. Baca artikel dan dapatkan bonus Poin setiap hari.</p>
         </div>
-        <div class="absolute bottom-10 left-0 right-0 px-8">
-            <div class="flex justify-center gap-2 mb-8"><div class="dot active" id="dot-0"></div><div class="dot" id="dot-1"></div><div class="dot" id="dot-2"></div></div>
-            <div class="flex gap-4"><button onclick="endOnboarding()" class="flex-1 py-3.5 rounded-xl font-bold text-slate-400 hover:text-slate-600 transition">Lewati</button><button onclick="nextSlide()" id="btn-next-slide" class="flex-1 bg-slate-900 text-white py-3.5 rounded-xl font-bold shadow-lg hover:bg-slate-800 transition">Lanjut</button></div>
+
+        <div class="onboarding-footer">
+            <div class="flex justify-center gap-2 mb-6">
+                <div class="dot active" id="dot-0"></div>
+                <div class="dot" id="dot-1"></div>
+                <div class="dot" id="dot-2"></div>
+            </div>
+            <div class="flex gap-4">
+                <button onclick="endOnboarding()" class="flex-1 py-3.5 rounded-xl font-bold text-slate-400 hover:text-slate-600 transition">Lewati</button>
+                <button onclick="nextSlide()" id="btn-next-slide" class="flex-1 bg-slate-900 text-white py-3.5 rounded-xl font-bold shadow-lg hover:bg-slate-800 transition">Lanjut</button>
+            </div>
         </div>
     </div>
 
@@ -220,27 +232,15 @@
         </div>
     </div>
 
-    <div id="scanner-ui" class="scanner-modal">
+    <div id="scanner-ui" class="scanner-modal hide">
         <div id="reader"></div>
-        
-        <div class="scan-overlay">
-            <div class="scan-text-container">
-                <span class="scan-badge">Scan QR Mesin RVM</span>
-                <p class="text-white/80 text-xs mt-2">Pastikan kode berada dalam kotak</p>
+        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+            <div class="bg-white/10 backdrop-blur-md px-6 py-2 rounded-full mb-10 border border-white/20 shadow-2xl">
+                <p class="text-white text-sm font-bold tracking-widest uppercase drop-shadow-md">Scan QR Mesin</p>
             </div>
-            
-            <div class="scan-frame">
-                <div class="scan-line"></div>
-                <div class="scan-corner tl"></div>
-                <div class="scan-corner tr"></div>
-                <div class="scan-corner bl"></div>
-                <div class="scan-corner br"></div>
-            </div>
+            <div class="scan-box"><div class="scan-line"></div></div>
         </div>
-
-        <button onclick="stopScan()" class="scan-close-btn">
-            <i class="fas fa-times"></i>
-        </button>
+        <button onclick="stopScan()" class="absolute bottom-10 left-1/2 transform -translate-x-1/2 w-14 h-14 bg-white rounded-full flex items-center justify-center text-red-500 text-xl shadow-lg z-[1000] pointer-events-auto active:scale-90 transition"><i class="fas fa-times"></i></button>
     </div>
 
     <div id="login-page" class="fixed inset-0 bg-[#f0fdf4] z-[200] flex flex-col items-center justify-center p-8 transition-all duration-500" style="display:none; opacity:0;">
@@ -504,65 +504,9 @@
         function shareCurrentNews() { Swal.fire('Link Disalin', '', 'success'); }
         
         function processTransaction() { Swal.fire({title:'Berhasil!', text:'+3000 Poin & +2500 XP', icon:'success', confirmButtonColor:'#10b981'}).then(()=>{ appData.balance+=3000; appData.xp+=2500; appData.kg+=1.5; addTransaction("Setor Sampah", 3000, "in", "recycle", "emerald"); }); }
-        
-        // --- SCANNER FIX (UI & HTTPS) ---
-        function startScan() { 
-            // Cek Protocol
-            if (location.protocol !== 'https:' && location.hostname !== 'localhost') {
-                Swal.fire('Error', 'Fitur kamera membutuhkan HTTPS!', 'error');
-                return;
-            }
-
-            // UI Show First
-            const scannerModal = document.getElementById('scanner-ui');
-            scannerModal.classList.remove('hide');
-            setTimeout(() => scannerModal.classList.add('active'), 10);
-
-            html5QrCode = new Html5Qrcode("reader"); 
-            const config = { fps: 10, qrbox: { width: 250, height: 250 } };
-            
-            html5QrCode.start({ facingMode: "environment" }, config, 
-                (decodedText) => {
-                    stopScan();
-                    if(decodedText.startsWith("WASTEUP")) processTransaction();
-                    else Swal.fire('QR Tidak Valid', 'Gunakan QR mesin WasteUp', 'warning');
-                },
-                (errorMessage) => { }
-            ).then(() => {
-                isScanning = true;
-            }).catch((err) => {
-                stopScan();
-                Swal.fire('Gagal', 'Izin kamera ditolak atau error.', 'error');
-            });
-        }
-
-        function stopScan() { 
-            const scannerModal = document.getElementById('scanner-ui');
-            scannerModal.classList.remove('active');
-            setTimeout(() => scannerModal.classList.add('hide'), 300);
-
-            if (html5QrCode && isScanning) {
-                html5QrCode.stop().then(() => {
-                    html5QrCode.clear();
-                    isScanning = false;
-                }).catch(err => console.log("Stop error:", err));
-            }
-        }
-
-        async function startNFC() { 
-            if (!('NDEFReader' in window)) {
-                Swal.fire('NFC Tidak Support', 'Browser/Device ini tidak mendukung Web NFC. Gunakan Chrome di Android.', 'error');
-                return;
-            }
-            Swal.fire({title:'Tempel NFC', html:'<div class="animate-pulse text-5xl text-blue-500 mb-4"><i class="fas fa-wifi"></i></div><p class="text-sm">Menunggu tag... (5s)</p>', showConfirmButton:false}); 
-            try {
-                const n = new NDEFReader(); await n.scan(); 
-                n.onreading = () => { Swal.close(); processTransaction(); };
-                setTimeout(() => { Swal.close(); }, 5000); // Timeout 5s
-            } catch(e) {
-                Swal.fire({icon:'error', title:'Gagal', text: e});
-            }
-        }
+        function startScan() { document.getElementById('scanner-ui').classList.remove('hide'); html5QrCode = new Html5Qrcode("reader"); html5QrCode.start({facingMode:"environment"}, {fps:10, qrbox:250}, (t)=>{html5QrCode.stop().then(()=>{document.getElementById('scanner-ui').classList.add('hide'); if(t.startsWith("WASTEUP")) processTransaction(); });}, ()=>{}).catch(()=>{alert("Gunakan HTTPS!"); document.getElementById('scanner-ui').classList.add('hide');}); }
+        function stopScan() { document.getElementById('scanner-ui').classList.add('hide'); if(html5QrCode) html5QrCode.stop().then(()=>{html5QrCode.clear();}); }
+        async function startNFC() { Swal.fire({title:'Tempel NFC', html:'<div class="animate-pulse text-5xl text-blue-500 mb-4"><i class="fas fa-wifi"></i></div><p class="text-sm">Menunggu tag... (5s)</p>', showConfirmButton:false}); if('NDEFReader' in window){ try{const n=new NDEFReader(); await n.scan(); setTimeout(()=>{Swal.close();Swal.fire({icon:'error',title:'Gagal',text:'Waktu habis.'});},5000); n.onreading=()=>{Swal.close(); processTransaction();}; }catch(e){Swal.fire({icon:'error',text:e});}}else{setTimeout(()=>{Swal.close();Swal.fire({icon:'error',title:'Gagal',text:'Sensor tidak ditemukan.', confirmButtonColor:'#ef4444'});},2000);} }
 
         function nav(id, btn) {
             closeSidebar(); 
@@ -579,13 +523,21 @@
             mapInstance = L.map('map').setView([-7.2575, 112.7521], 13); 
             L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png').addTo(mapInstance); 
             
+            // ROUTE FUNCTION
             window.getDirections = (lat, lng) => {
                 window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`, '_blank');
             };
 
             [{n:"TP 3",lat:-7.2627,lng:112.7391},{n:"Taman Bungkul",lat:-7.2911,lng:112.7402}].forEach(l=>{ 
                 const icon = L.divIcon({ className: 'custom-marker-icon', html: '<i class="fas fa-recycle"></i>', iconSize: [40, 40] }); 
-                const popupContent = `<div class="text-center p-2"><b class="text-sm block mb-1">${l.n}</b><span class="text-green-600 font-bold text-xs">● Online</span><button onclick="getDirections(${l.lat}, ${l.lng})" class="mt-2 w-full bg-blue-500 text-white text-xs py-1.5 px-3 rounded-lg font-bold shadow hover:bg-blue-600 transition">Ambil Rute 🚀</button></div>`;
+                const popupContent = `
+                    <div class="text-center p-2">
+                        <b class="text-sm block mb-1">${l.n}</b>
+                        <span class="text-green-600 font-bold text-xs">● Online</span>
+                        <button onclick="getDirections(${l.lat}, ${l.lng})" class="mt-2 w-full bg-blue-500 text-white text-xs py-1.5 px-3 rounded-lg font-bold shadow hover:bg-blue-600 transition">
+                            Ambil Rute 🚀
+                        </button>
+                    </div>`;
                 L.marker([l.lat,l.lng], {icon: icon}).addTo(mapInstance).bindPopup(popupContent); 
             }); 
         }
